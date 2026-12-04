@@ -472,6 +472,19 @@ techniku zvlášť. Pravidlo stanovené předem:
   z bloku `main-cpu`, bez záznamu. Ten nese režii vzorkování CPU (D2, −0,008
   u css-transition), což se uvádí. Režie záznamu se zapíše jako další odchylka.
 
+*Výsledek, 4. 12. 2026.* Blok proběhl na vestavěném displeji (D12) s animbench
+0.2.0, dávka `d325f35c`, 40 platných běhů, žádný zahozený. Podíl frekvence podle
+sondy, medián se záznamem a bez něj, posun se záznamem minus bez:
+
+| Technika | Se záznamem | Bez záznamu | Posun | 95% interval |
+|---|---:|---:|---:|---|
+| raf | 1,0000 | 1,0000 | 0,0000 | 0,0000 až 0,0000 |
+| css-transition | 0,7679 | 0,7668 | +0,0007 | −0,0069 až +0,0117 |
+
+Oba intervaly leží uvnitř ±0,02, záznam se tedy ve snímkových blocích použije
+bez úprav. Kompozitor u css-transition současně ukázal 59,8 snímku/s
+(podíl 0,997, v průměru 3,6 zahozeného snímku z 1200).
+
 Záznam je zapnutý (`timing.traceFrames`) ve všech snímkových blocích: main-frames,
 sweep-vo5, battery, lottie, react-motion, scroll-driven, view-transition
 a left-top. V blocích se vzorkováním CPU (main-cpu, left-top-cpu) zapnutý není.
@@ -499,3 +512,11 @@ okna na fyzické pixely obstarává systém mimo prohlížeč. Pilot se se záv�
 daty přesto srovnává jen orientačně. Skutečný displej zapisuje nástroj ke
 každému běhu (`environment.host.display`) a analýza ověří, že je ve všech
 blocích stejný.
+
+**D13, 4. 12. 2026: verze měřicího nástroje.** Všechny bloky závěrečného měření,
+počínaje `d10-trace-overhead`, se spouštějí vydanou verzí
+`npx animbench@0.2.0 batch data/final/<blok>/config.json`, nikoli ze zdrojového
+kódu. Verze 0.2.0 připíná Playwright 1.62.1, takže měří vždy stejným
+prohlížečem (Chromium 151.0.7922.34). Každý běh nese `toolVersion` a analýza
+ověří, že je ve všech blocích stejná. V metodice práce se uvádí „animbench 0.2.0,
+Chromium z Playwright 1.62.1“.
