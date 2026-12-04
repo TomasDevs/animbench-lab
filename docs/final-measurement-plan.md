@@ -420,3 +420,52 @@ co uživatel vidí. Rozhodnutí:
 Než se ze stavů snímků udělá metrika, je třeba vysvětlit stav
 `STATE_NO_UPDATE_DESIRED` u CSS klíčových snímků (76 z 480 snímků)
 a u WAAPI (14 z 480), přestože displej dostával 60 snímků za sekundu.
+
+*Doplnění D10 týž den, po úpravě nástroje.* Ke stejnému snímku displeje
+(`frame_sequence`) zapisuje Chrome dva záznamy PipelineReporter: běžný, který
+čeká na hlavní vlákno, a rozdvojený (FORKED), který nese aktualizaci
+kompozitoru a prezentuje dřív. Rozdvojené záznamy se proto nevyřazují, ale
+skládají podle `frame_sequence`. Stav `STATE_NO_UPDATE_DESIRED` u CSS klíčových
+snímků a WAAPI je běžný záznam, jehož rozdvojené dvojče snímek prezentovalo.
+Snímek je prezentovaný, když ho prezentoval kterýkoli z jeho záznamů. Je
+zahozený, když ho některý zahodil a žádný neprezentoval. Jinak je bez
+aktualizace. Počet prezentovaných snímků se v ověření shodoval s počtem
+výměn obrazu (`Graphics.Pipeline.DrawAndSwap`) u všech čtyř technik.
+
+Snímkové metriky kompozitoru se počítají ze stejných vzorců jako u sondy,
+z časů vsync (`begin`) prezentovaných snímků v ustáleném okně. V datech nesou
+předponu `presented`, metriky sondy si ponechávají dosavadní jména a v práci se
+uvádějí jako snímky hlavního vlákna. Snímek bez aktualizace se v ustáleném okně
+nepočítá jako prezentovaný: všechny prvky se tam pohybují, takže snímek bez
+změny znamená, že obraz stál. Projeví se jako delší rozestup a jejich počet se
+uvádí zvlášť.
+
+Před měřením se ověří i negativní kontrola. U techniky řízené skriptem musí
+metrika kompozitoru klesnout spolu se sondou: rozdvojený záznam
+`PRESENTED_PARTIAL` bez animace kompozitoru znamená, že displej ukázal snímek
+bez nové polohy, a nesmí se započítat jako plynulý.
+
+Režie záznamu se ověří blokem `d10-trace-overhead`: raf a css-transition, grid,
+2000 prvků, okno 20 s, 10 běhů se záznamem a 10 bez něj v jedné dávce
+v náhodném pořadí, rozehřívací běh pro každou variantu. Srovnává se podíl
+frekvence podle sondy, Hodgesův–Lehmannův posun s 95% intervalem pro každou
+techniku zvlášť. Pravidlo stanovené předem:
+
+- Interval u obou technik leží uvnitř ±0,02: záznam se ve snímkových blocích
+  použije bez úprav.
+- Jinak: snímkové metriky se berou jen z kompozitoru a metriky sondy se uvádějí
+  z bloku `main-cpu`, bez záznamu. Ten nese režii vzorkování CPU (D2, −0,008
+  u css-transition), což se uvádí. Režie záznamu se zapíše jako další odchylka.
+
+Záznam je zapnutý (`timing.traceFrames`) ve všech snímkových blocích: main-frames,
+sweep-vo5, battery, lottie, react-motion, scroll-driven, view-transition
+a left-top. V blocích se vzorkováním CPU (main-cpu, left-top-cpu) zapnutý není.
+
+**D11, 4. 12. 2026: zkrácení prahu počtu prvků (VO5).** Rozhodnuto autorem
+před zahájením měření. Sweep vynechává úrovně 50, 100 a 250 prvků a měří 500,
+800, 1200, 1500 a 2000. V pilotu držely všechny čtyři techniky sweepu strop
+displeje ještě při 500 prvcích, takže nižší úrovně práh určit nemohou. Rozsah
+klesá z 352 na 220 běhů, přibližně z 4,1 na 2,6 h. Pravidlo stanovené předem:
+pokud některá technika při 500 prvcích klesne pod 0,9, nižší úrovně se doměří
+v samostatné dávce se stejnou konfigurací. Platí to pro měřicí Mac. U slabších
+zařízení se úrovně volí podle jejich pilotu.

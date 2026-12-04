@@ -39,7 +39,8 @@
   "timing": {
     "readyTimeoutMs": 30000,
     "runTimeoutMs": 300000,
-    "cooldownMs": 15000
+    "cooldownMs": 15000,
+    "traceFrames": true
   },
   "batch": {
     "repetitions": 10,
