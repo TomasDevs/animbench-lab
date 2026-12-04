@@ -83,7 +83,8 @@ Every adapter implements:
   static meta: { id: string, label: string, scenes: SceneId[] }
 
 A technique lists only the scenes it can animate correctly. Separate-regime
-techniques are listed in SEPARATE_REGIME_IDS and are excluded from validation;
+techniques are listed in SEPARATE_REGIME_IDS; those without a reference
+trajectory are also in UNVALIDATED_IDS and are excluded from validation;
 per-technique complexity caps live in MAX_COMPLEXITY.
 
 AdapterContext provides the already built element list and the AnimationSpec.
@@ -171,6 +172,11 @@ Separate regime, own procedure, not validated against the reference:
   time-driven techniques cannot produce parallax, so there is no reference
 - View Transitions API: a one-shot transition, capped at 200 elements
 - Lottie: plays a document generated from the same spec, renders its own DOM
+
+Separate regime, validated against the reference:
+- raf-left-top, grid only: the reference loop writing left and top instead of
+  transform. Breaks rule 3 on purpose to measure the cost of layout; never part
+  of the main matrix
 
 GSAP and Motion rewrite transform strings on their own. Their adapters tween a
 plain value and write the transform themselves to keep the function order.

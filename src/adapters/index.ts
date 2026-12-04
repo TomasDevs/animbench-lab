@@ -6,6 +6,7 @@ import type { AdapterConstructor, AdapterMeta } from '../types/adapter.ts'
  */
 const loaders: Record<string, () => Promise<AdapterConstructor>> = {
   raf: () => import('./raf.ts').then((m) => m.RafAdapter),
+  'raf-left-top': () => import('./raf-left-top.ts').then((m) => m.RafLeftTopAdapter),
   'css-transition': () => import('./css-transition.ts').then((m) => m.CssTransitionAdapter),
   'css-keyframes': () => import('./css-keyframes.ts').then((m) => m.CssKeyframesAdapter),
   gsap: () => import('./gsap.ts').then((m) => m.GsapAdapter),
@@ -20,13 +21,6 @@ const loaders: Record<string, () => Promise<AdapterConstructor>> = {
 export const REFERENCE_ADAPTER_ID = 'raf'
 
 /**
- * Techniques measured outside the main matrix, with their own procedure.
- *
- * Scroll-driven animations are driven by scroller position rather than by time,
- * so the reference cannot produce the same trajectory on the same scene and
- * trajectory equivalence is not defined for them.
- */
-/**
  * Highest element count a technique produces usable data at.
  *
  * View Transitions needs one snapshot per element, so beyond a couple hundred
@@ -36,11 +30,22 @@ export const MAX_COMPLEXITY: Readonly<Record<string, number>> = {
   'view-transition': 200,
 }
 
-export const SEPARATE_REGIME_IDS: readonly string[] = [
-  'scroll-driven',
-  'view-transition',
-  'lottie',
-]
+/**
+ * Separate-regime techniques without a reference trajectory on their scene,
+ * so equivalence is not defined for them and validation skips them.
+ *
+ * Scroll-driven animations follow the scroller, not time; View Transitions is
+ * a one-shot; Lottie renders its own DOM instead of moving the scene's.
+ */
+export const UNVALIDATED_IDS: readonly string[] = ['scroll-driven', 'view-transition', 'lottie']
+
+/**
+ * Techniques measured outside the main matrix, with their own procedure.
+ *
+ * raf-left-top breaks the transform-and-opacity rule on purpose, yet follows
+ * the reference path exactly, so it is still validated.
+ */
+export const SEPARATE_REGIME_IDS: readonly string[] = [...UNVALIDATED_IDS, 'raf-left-top']
 
 export async function loadAdapter(id: string): Promise<AdapterConstructor> {
   const loader = loaders[id]

@@ -11,9 +11,13 @@ export function readPose(element: HTMLElement, time: number): TrajectorySample {
   const style = getComputedStyle(element)
   const opacity = Number.parseFloat(style.opacity) || 0
   const transform = style.transform
+  // A technique moving the box through left and top draws it in the same place
+  // as one translating it. Static boxes report auto, which parses to zero.
+  const left = Number.parseFloat(style.left) || 0
+  const top = Number.parseFloat(style.top) || 0
 
   if (transform === 'none' || transform === '') {
-    return { time, translateX: 0, translateY: 0, scale: 1, rotate: 0, opacity }
+    return { time, translateX: left, translateY: top, scale: 1, rotate: 0, opacity }
   }
 
   const values = transform
@@ -33,8 +37,8 @@ export function readPose(element: HTMLElement, time: number): TrajectorySample {
 
   return {
     time,
-    translateX: e,
-    translateY: f,
+    translateX: e + left,
+    translateY: f + top,
     // Decomposed from the matrix: both techniques must produce the same values
     // regardless of how they wrote them.
     scale: Math.hypot(a, b),

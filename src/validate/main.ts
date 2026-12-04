@@ -3,7 +3,7 @@ import './validate.css'
 import { applyTheme, readTheme, themeToggle } from '../theme.ts'
 import { applyLang, carry, decimal, langToggle, readLang, techniqueName, toggleClass, type Lang } from '../i18n.ts'
 import { validateTechnique, TOLERANCE_PX } from './index.ts'
-import { loadAdapter, availableAdapters, REFERENCE_ADAPTER_ID, SEPARATE_REGIME_IDS } from '../adapters/index.ts'
+import { loadAdapter, availableAdapters, REFERENCE_ADAPTER_ID, UNVALIDATED_IDS } from '../adapters/index.ts'
 import { availableScenes } from '../scenes/index.ts'
 import type { SceneId } from '../types/scene.ts'
 import type { ValidationReport } from '../types/validation.ts'
@@ -171,10 +171,8 @@ async function run(): Promise<void> {
   const stage = document.getElementById('stage')
   if (!stage) throw new Error('Missing #stage container')
 
-  // Separate-regime techniques have no reference on their scene, so
-  // trajectory equivalence is not defined for them.
   const candidates = availableAdapters().filter(
-    (id) => id !== REFERENCE_ADAPTER_ID && !SEPARATE_REGIME_IDS.includes(id),
+    (id) => id !== REFERENCE_ADAPTER_ID && !UNVALIDATED_IDS.includes(id),
   )
   const scenes = availableScenes()
 
