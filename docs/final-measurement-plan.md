@@ -338,3 +338,85 @@ Rozhodnutí:
   prodloužilo by blok o více než hodinu bez doložené výhody.
 
 Doplněno před zahájením měření.
+
+**D9, 4. 12. 2026: doplňkový blok animace přes left a top.** Doplněno před
+zahájením měření na přání autora: empiricky doložit, proč hlavní matice animuje
+jen transform a opacity. Technika `raf-left-top` je referenční smyčka
+requestAnimationFrame, která místo transform zapisuje left a top. Prvek dostane
+`position: relative`, takže scéna v čase nula vypadá stejně. Ovladač, časování
+i dráha jsou shodné s referencí, liší se jen animovaná vlastnost, takže rozdíl
+proti raf je cena této vlastnosti. Do hlavní matice nepatří, protože porušuje
+pravidlo animovat jen transform a opacity. Kontrola shody ji ověřuje proti
+referenci; vzorkovač nově přičítá left a top k posunu z matice transformace.
+
+| | |
+|---|---|
+| Technika | raf-left-top |
+| Scéna | grid; composite potřebuje scale a rotate, pro které vlastnost rozvržení neexistuje |
+| Složitost | 100, 500, 2000 prvků, okna jako hlavní matice |
+| Opakování | 10 platných a 1 rozehřívací běh na kombinaci, náhodné pořadí |
+| Bloky | `left-top` (snímky, bez vzorkování), `left-top-cpu` (VO1, vzorkování 1000 ms) |
+| Rozsah | 2 × 33 běhů, přibližně 0,8 h |
+
+Srovnání: s raf ze stejné scény a složitosti v `main-frames`, resp. `main-cpu`.
+Pro každou složitost Mannův–Whitneyho test s Holmovou korekcí přes tři
+složitosti, Hodgesův–Lehmannův posun a test rovnocennosti s mezí 0,02, stejně
+jako u React Motion proti Motion.
+
+Omezení: scéna dává prvkům `will-change: transform`, takže každý má vlastní
+vrstvu a posun přes left a top ho nepřekresluje, jen přepočítá rozvržení.
+Ověřovací záznam (grid, 2000 prvků) ukázal rozvržení přibližně 1 ms na snímek
+a žádné překreslení. Blok tedy měří cenu rozvržení, nikoli překreslení. Varianta
+bez vlastní vrstvy by měnila dvě věci najednou a scéna musí zůstat pro všechny
+techniky stejná. Orientačně: i bez vlastní vrstvy držel záznam při 2000 prvcích
+na měřicím Macu 60 snímků za sekundu. Očekávaný rozdíl je proto spíš ve
+vytížení hlavního vlákna než ve snímkové frekvenci.
+
+Ověření ekvivalence (O4) bylo kvůli změně sestavení zopakováno týž den na
+`pnpm preview`: všech 11 dvojic ekvivalentních, nejvyšší odchylka po odečtení
+zpoždění 1,16 px (gsap, composite) při toleranci 2 px.
+
+**D10, 4. 12. 2026: sonda neměří snímky kompozitoru.** Zjištěno záznamem
+výkonu Chromu (trace) na sestavení z `pnpm preview`, grid, 2000 prvků, okno
+8 s, kategorie `benchmark` a `disabled-by-default-devtools.timeline.frame`.
+Skripty a výstup jsou v `analysis/compositor-check/`.
+
+| Technika | Sonda, snímků/s | Podíl podle sondy | Prezentováno na displej, snímků/s | Z toho bez aktualizace hlavního vlákna |
+|---|---:|---:|---:|---:|
+| raf | 60,0 | 1,000 | 60,0 | 0 z 480 |
+| css-transition | 41,0 | 0,683 | 60,0 | 152 z 480 |
+| css-keyframes | 60,0 | 1,000 | 60,0 | 0 z 480 |
+| waapi | 60,0 | 1,000 | 60,0 | 0 z 480 |
+
+Sonda počítá volání requestAnimationFrame v hlavním vlákně. Techniky, které
+animaci předají kompozitoru (CSS přechody, CSS klíčové snímky, WAAPI, také
+scroll-driven a View Transitions), posouvají obraz i ve snímcích, kdy hlavní
+vlákno nestihne. U CSS přechodů běžely všechny prezentované snímky s animací
+kompozitoru. Propad CSS přechodů při 2000 prvcích z pilotu je tedy propad
+hlavního vlákna, které obsluhuje časovač pro každý úsek a přepočet stylů při
+startu přechodů. Viditelné trhání to není: displej dostával 60 snímků za
+sekundu. Zpozdit se může jen začátek dalšího úseku u jednotlivých prvků.
+U technik řízených skriptem (raf, GSAP, Motion) se oba údaje shodují, protože
+bez hlavního vlákna se obraz nezmění.
+
+Hlavní metrika plynulosti by tak u poloviny technik měřila něco jiného než to,
+co uživatel vidí. Rozhodnutí:
+
+- Plynulost se hodnotí ze snímků prezentovaných kompozitorem. Nástroj během
+  snímkových běhů zaznamená trace v uvedených kategoriích a ke každému běhu
+  uloží časy prezentovaných snímků v ustáleném okně a jejich stav. Podíl
+  dosažené a dosažitelné frekvence, podíl snímků nad rozpočtem a první
+  percentil se počítají z nich.
+- Údaj sondy zůstává jako doplňková metrika: snímková frekvence hlavního
+  vlákna, tedy kolik mu zbývá na další práci stránky.
+- Před blokem `main-frames` se ověří režie záznamu stejně jako v O1:
+  css-transition a raf, grid, 2000 prvků, 10 běhů se záznamem a 10 bez něj.
+  Orientačně: css-transition se záznamem 0,683, v pilotu bez něj 0,669.
+- Blok `main-cpu` se nemění a může běžet hned, VO1 se ze sondy nepočítá.
+  Snímkové bloky čekají na úpravu nástroje.
+- Safari na iPhonu trace nevystavuje, tam zůstává jen sonda. V práci se to
+  uvádí jako omezení. Android trace přes protokol DevTools umožňuje.
+
+Než se ze stavů snímků udělá metrika, je třeba vysvětlit stav
+`STATE_NO_UPDATE_DESIRED` u CSS klíčových snímků (76 z 480 snímků)
+a u WAAPI (14 z 480), přestože displej dostával 60 snímků za sekundu.

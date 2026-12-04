@@ -1,0 +1,64 @@
+== css-transition-grid-2000-lean  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        41.0  ratio 0.683  median gap 17.0 ms
+  viz DrawAndSwap/s         60.0  median gap 16.7 ms
+  renderer DrawFrame/s      59.9
+  PipelineReporter states {'STATE_PRESENTED_ALL': 328, 'STATE_PRESENTED_PARTIAL': 152}
+  presented with compositor anim 480, with main anim 480
+== css-keyframes-grid-2000-lean  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        60.0  ratio 1.000  median gap 16.7 ms
+  viz DrawAndSwap/s         60.0  median gap 16.7 ms
+  renderer DrawFrame/s      60.0
+  PipelineReporter states {'STATE_PRESENTED_ALL': 404, 'STATE_NO_UPDATE_DESIRED': 76}
+  presented with compositor anim 404, with main anim 404
+== waapi-grid-2000-lean  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        60.0  ratio 1.000  median gap 16.7 ms
+  viz DrawAndSwap/s         60.0  median gap 16.7 ms
+  renderer DrawFrame/s      60.0
+  PipelineReporter states {'STATE_PRESENTED_ALL': 466, 'STATE_NO_UPDATE_DESIRED': 14}
+  presented with compositor anim 466, with main anim 466
+== raf-grid-2000-lean  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        60.0  ratio 1.000  median gap 16.7 ms
+  viz DrawAndSwap/s         60.0  median gap 16.7 ms
+  renderer DrawFrame/s      60.0
+  PipelineReporter states {'STATE_PRESENTED_ALL': 480}
+  presented with compositor anim 0, with main anim 480
+== raf-left-top-grid-2000-nowc-lean  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        60.0  ratio 1.000  median gap 16.7 ms
+  viz DrawAndSwap/s         60.0  median gap 16.6 ms
+  renderer DrawFrame/s      60.0
+  PipelineReporter states {'STATE_PRESENTED_ALL': 480}
+  presented with compositor anim 0, with main anim 480
+== raf-grid-2000  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        60.0  ratio 1.000  median gap 16.7 ms
+  viz DrawAndSwap/s         59.9  median gap 16.7 ms
+  renderer DrawFrame/s      60.0
+  PipelineReporter states {'STATE_PRESENTED_ALL': 480}
+  presented with compositor anim 0, with main anim 480
+  main UpdateLayoutTree     n/s    60.0  busy  27.4 %  (4.56 ms each)
+  main Layerize             n/s    60.0  busy  12.2 %  (2.04 ms each)
+  main FireAnimationFrame   n/s   120.0  busy  10.7 %  (0.89 ms each)
+  main PrePaint             n/s    60.0  busy   9.5 %  (1.58 ms each)
+  main TimerFire            n/s     1.0  busy   0.0 %  (0.04 ms each)
+== css-transition-grid-2000  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        38.8  ratio 0.646  median gap 33.2 ms
+  viz DrawAndSwap/s         59.8  median gap 16.7 ms
+  renderer DrawFrame/s      59.9
+  PipelineReporter states {'STATE_PRESENTED_PARTIAL': 168, 'STATE_PRESENTED_ALL': 310, 'STATE_DROPPED': 2}
+  presented with compositor anim 478, with main anim 478
+  main UpdateLayoutTree     n/s    38.9  busy  24.4 %  (6.27 ms each)
+  main Layerize             n/s    38.2  busy   5.5 %  (1.44 ms each)
+  main PrePaint             n/s    38.8  busy   2.5 %  (0.63 ms each)
+  main TimerFire            n/s   501.6  busy   0.5 %  (0.01 ms each)
+  main FireAnimationFrame   n/s    38.8  busy   0.1 %  (0.02 ms each)
+== raf-left-top-grid-2000  window 8.0s  refresh 60 Hz
+  probe rAF frames/s        60.0  ratio 1.000  median gap 16.7 ms
+  viz DrawAndSwap/s         60.0  median gap 16.7 ms
+  renderer DrawFrame/s      60.0
+  PipelineReporter states {'STATE_PRESENTED_ALL': 480}
+  presented with compositor anim 0, with main anim 480
+  main UpdateLayoutTree     n/s    60.0  busy  26.5 %  (4.42 ms each)
+  main Layerize             n/s    60.0  busy  12.6 %  (2.09 ms each)
+  main FireAnimationFrame   n/s   120.0  busy   6.9 %  (0.57 ms each)
+  main Layout               n/s    60.0  busy   6.1 %  (1.02 ms each)
+  main PrePaint             n/s   120.0  busy   5.1 %  (0.43 ms each)
+  main TimerFire            n/s     1.0  busy   0.0 %  (0.05 ms each)

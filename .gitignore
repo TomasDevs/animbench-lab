@@ -36,3 +36,7 @@ docs/word/
 # Python environment for analysis/
 analysis/.venv/
 __pycache__/
+
+# Chrome traces from analysis/compositor-check, hundreds of MB each
+analysis/compositor-check/*.trace.json
+analysis/compositor-check/*.result.json
