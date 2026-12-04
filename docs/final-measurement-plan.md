@@ -427,23 +427,37 @@ a u WAAPI (14 z 480), přestože displej dostával 60 snímků za sekundu.
 kompozitoru a prezentuje dřív. Rozdvojené záznamy se proto nevyřazují, ale
 skládají podle `frame_sequence`. Stav `STATE_NO_UPDATE_DESIRED` u CSS klíčových
 snímků a WAAPI je běžný záznam, jehož rozdvojené dvojče snímek prezentovalo.
-Snímek je prezentovaný, když ho prezentoval kterýkoli z jeho záznamů. Je
-zahozený, když ho některý zahodil a žádný neprezentoval. Jinak je bez
-aktualizace. Počet prezentovaných snímků se v ověření shodoval s počtem
-výměn obrazu (`Graphics.Pipeline.DrawAndSwap`) u všech čtyř technik.
+Snímek posunul obraz, když je některý z jeho záznamů `PRESENTED_ALL`, nebo
+`PRESENTED_PARTIAL` s animací kompozitoru. Ostatní snímky jsou zastaralé
+(prezentované zčásti bez animace kompozitoru, displej ukázal starou polohu),
+zahozené, nebo bez aktualizace. Bez zpomalení se počet snímků, které posunuly
+obraz, shodoval s počtem výměn obrazu (`Graphics.Pipeline.DrawAndSwap`) u všech
+čtyř technik.
 
 Snímkové metriky kompozitoru se počítají ze stejných vzorců jako u sondy,
-z časů vsync (`begin`) prezentovaných snímků v ustáleném okně. V datech nesou
-předponu `presented`, metriky sondy si ponechávají dosavadní jména a v práci se
-uvádějí jako snímky hlavního vlákna. Snímek bez aktualizace se v ustáleném okně
-nepočítá jako prezentovaný: všechny prvky se tam pohybují, takže snímek bez
-změny znamená, že obraz stál. Projeví se jako delší rozestup a jejich počet se
-uvádí zvlášť.
+z časů vsync snímků, které posunuly obraz, v ustáleném okně. V datech nesou
+předponu `moved` (`movedRefreshRatio`, `movedFramesOverBudgetRatio`,
+`movedP1Fps` a další). Metriky sondy si ponechávají dosavadní jména a v práci
+se uvádějí jako snímky hlavního vlákna. Zastaralé, zahozené snímky a snímky bez
+aktualizace se do metrik nepočítají. V ustáleném okně se pohybují všechny
+prvky, takže takový snímek znamená, že obraz stál. Projeví se jako delší
+rozestup a jejich počty se ukládají zvlášť (`staleFrames`, `droppedFrames`,
+`noUpdateFrames`).
 
-Před měřením se ověří i negativní kontrola. U techniky řízené skriptem musí
-metrika kompozitoru klesnout spolu se sondou: rozdvojený záznam
-`PRESENTED_PARTIAL` bez animace kompozitoru znamená, že displej ukázal snímek
-bez nové polohy, a nesmí se započítat jako plynulý.
+Negativní kontrola: procesor zpomalený čtyřikrát
+(`Emulation.setCPUThrottlingRate`), grid, 2000 prvků, okno 8 s, jeden běh na
+techniku. Technika řízená skriptem musí na displeji klesnout spolu se sondou,
+kompozitorové techniky ne.
+
+| Technika | Sonda, snímků/s | Displej, snímků/s |
+|---|---:|---:|
+| raf | 26,93 | 26,93 |
+| css-transition | 11,24 | 60,00 |
+| css-keyframes | 21,92 | 60,01 |
+| waapi | 26,11 | 60,00 |
+
+U raf posunulo obraz 216 snímků, 29 bylo zastaralých a 246 zahozených. Displej
+vyměnil obraz 215krát, zastaralé snímky tedy k výměně nevedly. Kontrola prošla.
 
 Režie záznamu se ověří blokem `d10-trace-overhead`: raf a css-transition, grid,
 2000 prvků, okno 20 s, 10 běhů se záznamem a 10 bez něj v jedné dávce
