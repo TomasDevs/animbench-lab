@@ -5,6 +5,10 @@ Demo app with animation scenes for benchmarking web animation techniques.
 Part of a master's thesis at the Czech University of Life Sciences Prague. The
 measurement tool lives in a separate repository, [animbench](https://github.com/TomasDevs/animbench).
 
+Live demo: <https://tomasdevs.github.io/animbench-lab/> (Czech: append `?lang=cs`).
+The public build is for viewing only; measurements are taken locally from
+`pnpm preview`.
+
 The same scene is driven by different animation techniques so that frame timing
 can be attributed to the technique rather than to the scene. Every technique is
 validated against a reference implementation before any measurement is trusted.
@@ -25,6 +29,8 @@ Measured separately, because their nature differs:
 - Scroll-driven animations, driven by scroller position rather than time
 - View Transitions API, a one-shot transition of a few hundred milliseconds
 - Lottie, which plays a prepared document and renders its own DOM
+- requestAnimationFrame (left/top), the reference loop moving elements through
+  `left` and `top` instead of `transform`, to measure the cost of layout
 
 ## Scenes
 
@@ -38,8 +44,10 @@ layout.
 ## Pages
 
 - `index.html` — landing page with links to demo runs
-- `bench.html` — measurement page, driven by URL parameters
+- `techniques.html` — what each technique is and how to recognise it in DevTools
+- `results.html` — results of the latest analysis (currently the pilot)
 - `validate.html` — trajectory equivalence against the reference
+- `bench.html` — measurement page, driven by URL parameters
 - `react.html` — the same scene through `motion/react`, to isolate framework
   overhead
 
