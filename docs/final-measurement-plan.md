@@ -23,9 +23,10 @@ Stav: **zafixováno 9. 10. 2026.** Všechny otevřené body jsou uzavřené. Dal
 ## Zařízení a prostředí
 
 První fáze probíhá na stroji, na kterém vznikl pilot: MacBook Air M3, 16 GB,
-pasivní chlazení, externí displej 60 Hz. Ostatní zařízení následují stejným
-plánem, s redukcemi uvedenými v protokolu (iPhone ručně, Android bez času
-procesů vykreslování a grafické karty).
+pasivní chlazení, vestavěný displej 60 Hz (viz D12). Každé zařízení se měří na
+svém vlastním displeji, bez externího monitoru. Ostatní zařízení následují
+stejným plánem, s redukcemi uvedenými v protokolu (iPhone ručně, Android bez
+času procesů vykreslování a grafické karty).
 
 - aplikace servírovaná přes `pnpm preview` z čerstvého sestavení na portu 4173,
   spuštěném s `--strictPort`
@@ -483,3 +484,18 @@ klesá z 352 na 220 běhů, přibližně z 4,1 na 2,6 h. Pravidlo stanovené př
 pokud některá technika při 500 prvcích klesne pod 0,9, nižší úrovně se doměří
 v samostatné dávce se stejnou konfigurací. Platí to pro měřicí Mac. U slabších
 zařízení se úrovně volí podle jejich pilotu.
+
+**D12, 4. 12. 2026: měření na vestavěném displeji.** Rozhodnuto autorem před
+zahájením závěrečného měření. Všechny bloky běží na vestavěném displeji MacBooku
+Air M3 (60 Hz) místo externího displeje, na kterém vznikl pilot. Důvod:
+jednotnost napříč zařízeními. Další notebook externí monitor mít nebude, takže
+každé zařízení se měří na svém vlastním displeji. Podmínka D5 „stejný displej
+jako v bloku `main-frames`“ tím platí beze změny, jen jde o vestavěný displej.
+
+Dopad na srovnatelnost je malý: Playwright vykresluje stránku při pevném okně
+1280 × 720 v poměru pixelů 1 i na displeji Retina (protokol, kapitola Rozptyl
+u dlouhých běhů), takže prohlížeč kreslí stejný počet pixelů jako v pilotu. Zvětšení
+okna na fyzické pixely obstarává systém mimo prohlížeč. Pilot se se závěrečnými
+daty přesto srovnává jen orientačně. Skutečný displej zapisuje nástroj ke
+každému běhu (`environment.host.display`) a analýza ověří, že je ve všech
+blocích stejný.
