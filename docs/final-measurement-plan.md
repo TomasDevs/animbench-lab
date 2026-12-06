@@ -520,3 +520,27 @@ kódu. Verze 0.2.0 připíná Playwright 1.62.1, takže měří vždy stejným
 prohlížečem (Chromium 151.0.7922.34). Každý běh nese `toolVersion` a analýza
 ověří, že je ve všech blocích stejná. V metodice práce se uvádí „animbench 0.2.0,
 Chromium z Playwright 1.62.1“.
+
+**D14, 6. 12. 2026: chyba v dokumentu Lottie, blok změřen znovu.** První měření
+bloku `lottie` (5. 12. 2026, dávka v commitu 3982105) je neplatné. Generátor
+dokumentu zapisoval vrstvám jen posun z animace, ne výchozí polohu prvku ve
+scéně, takže všechny vrstvy ležely na jednom místě u horního okraje, zčásti
+mimo obraz. Hlavní vlákno měnilo dokument každý snímek, ale většina změn
+neměla viditelný výsledek: Chrome snímek přerušil s důvodem NO_UPDATE a obraz
+se měnil jen 14 až 22krát za sekundu, zatímco sonda hlásila 60. Odhalil to
+rozpor mezi sondou a záznamem kompozitoru, potvrdil snímek obrazovky.
+
+Oprava: adaptér předá generátoru polohu, velikost a výplň každého prvku ve
+stavu před spuštěním a vrstvy jsou seřazené jako prvky v DOM. Obraz v čase
+nula se od reference raf liší jen vyhlazením hran (2,5 % pixelů v gridu,
+1,6 % v kompozitu, vše na okrajích prvků). Kontrolní záznam po opravě: grid
+500 prvků i composite 2000 prvků 60 výměn obrazu za sekundu, žádný přerušený
+snímek. Blok `lottie` se měří znovu se stejnou konfigurací. Pilot Lottie
+neobsahoval.
+
+Poučení pro metodiku: technika mimo ověření ekvivalence (UNVALIDATED_IDS) nemá
+kontrolu, že kreslí stejnou scénu. Snímek obrazovky v čase nula se proto
+porovná s referencí u každé takové techniky před jejím měřením. Provedeno týž den:
+View Transitions se v gridu i kompozitu při 200 prvcích od raf neliší v žádném
+pixelu; scroll-driven nemá na scéně parallax referenci, snímek ukazuje úplnou
+scénu se všemi vrstvami.

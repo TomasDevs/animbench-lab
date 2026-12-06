@@ -30,17 +30,31 @@ function linearTrack(values: { t: number; s: number[] }[]): LottieKeyframe[] {
   )
 }
 
+/**
+ * Where one scene element sits at time zero, in pixels relative to the scene
+ * root, with its fill as RGBA in the range 0 to 1. The document places each
+ * layer on its element so the picture at time zero matches the scene.
+ */
+export type LottieBox = {
+  centerX: number
+  centerY: number
+  width: number
+  height: number
+  fill: [number, number, number, number]
+}
+
 export function buildLottieSource(
   spec: AnimationSpec,
-  elementCount: number,
-  size: number,
+  boxes: LottieBox[],
   width: number,
   height: number,
 ): object {
   const totalFrames = Math.max(1, Math.round((spec.duration / 1000) * FRAME_RATE))
+  const elementCount = boxes.length
 
   const layers = []
   for (let i = 0; i < elementCount; i++) {
+    const box = boxes[i] as LottieBox
     const startFrame = (i * spec.stagger / 1000) * FRAME_RATE
     const at = (offset: number) => startFrame + offset * totalFrames
 
@@ -62,7 +76,12 @@ export function buildLottieSource(
         p: {
           a: 1,
           k: linearTrack(
-            spec.keyframes.map((f) => ({ t: at(f.offset), s: [f.translateX, f.translateY, 0] })),
+            // The layer origin is the element's centre, so scale and rotate
+            // pivot where the CSS default transform-origin puts them.
+            spec.keyframes.map((f) => ({
+              t: at(f.offset),
+              s: [box.centerX + f.translateX, box.centerY + f.translateY, 0],
+            })),
           ),
         },
         a: { a: 0, k: [0, 0, 0] },
@@ -78,8 +97,8 @@ export function buildLottieSource(
         {
           ty: 'gr',
           it: [
-            { ty: 'rc', d: 1, s: { a: 0, k: [size, size] }, p: { a: 0, k: [0, 0] }, r: { a: 0, k: 2 } },
-            { ty: 'fl', c: { a: 0, k: [0.35, 0.33, 0.78, 1] }, o: { a: 0, k: 100 }, r: 1 },
+            { ty: 'rc', d: 1, s: { a: 0, k: [box.width, box.height] }, p: { a: 0, k: [0, 0] }, r: { a: 0, k: 2 } },
+            { ty: 'fl', c: { a: 0, k: box.fill }, o: { a: 0, k: 100 }, r: 1 },
             {
               ty: 'tr',
               p: { a: 0, k: [0, 0] },
@@ -108,6 +127,8 @@ export function buildLottieSource(
     nm: 'animbench',
     ddd: 0,
     assets: [],
-    layers,
+    // Lottie paints its first layer on top, the DOM its last element, so the
+    // order is reversed to keep overlaps (composite scales up) the same.
+    layers: layers.reverse(),
   }
 }

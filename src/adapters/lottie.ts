@@ -1,7 +1,7 @@
 import lottie from 'lottie-web'
 import type { AnimationItem } from 'lottie-web'
 import type { Adapter, AdapterContext, AdapterMeta } from '../types/adapter.ts'
-import { buildLottieSource } from '../scenes/lottie-source.ts'
+import { buildLottieSource, type LottieBox } from '../scenes/lottie-source.ts'
 
 /**
  * Lottie adapter. Separate regime, not the main matrix.
@@ -30,19 +30,32 @@ export class LottieAdapter implements Adapter {
   init(ctx: AdapterContext): void {
     this.#ctx = ctx
 
-    const first = ctx.elements[0]
-    const box = first?.getBoundingClientRect()
-    const size = Math.max(1, Math.round(box?.width ?? 20))
+    // Every layer is placed on its element as laid out at time zero, with the
+    // element's own size and fill, so the picture before start matches the
+    // scene. Transforms are identity at time zero, so the box is the layout box.
     const rootBox = ctx.root.getBoundingClientRect()
+    const boxes: LottieBox[] = ctx.elements.map((element) => {
+      const box = element.getBoundingClientRect()
+      return {
+        centerX: box.left - rootBox.left + box.width / 2,
+        centerY: box.top - rootBox.top + box.height / 2,
+        width: box.width,
+        height: box.height,
+        fill: parseFill(getComputedStyle(element).backgroundColor),
+      }
+    })
 
     // The scene's own elements are hidden rather than removed: the generator
     // still owns them, and removing nodes would change what dispose() restores.
     for (const element of ctx.elements) element.style.visibility = 'hidden'
 
+    // Pinned to the root's box in viewport pixels, so one document pixel is
+    // one CSS pixel whatever the root's positioning context is.
     const host = document.createElement('div')
     host.dataset.lottieHost = 'true'
     host.style.cssText =
-      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+      `position:fixed;left:${rootBox.left}px;top:${rootBox.top}px;` +
+      `width:${rootBox.width}px;height:${rootBox.height}px;pointer-events:none`
     ctx.root.append(host)
     this.#host = host
 
@@ -53,10 +66,9 @@ export class LottieAdapter implements Adapter {
       autoplay: false,
       animationData: buildLottieSource(
         ctx.spec,
-        ctx.elements.length,
-        size,
-        Math.round(rootBox.width),
-        Math.round(rootBox.height),
+        boxes,
+        rootBox.width,
+        rootBox.height,
       ),
     })
   }
@@ -81,6 +93,12 @@ export class LottieAdapter implements Adapter {
     }
     this.#ctx = null
   }
+}
+
+/** Computed colours serialise as rgb() or rgba(); Lottie wants 0 to 1. */
+function parseFill(color: string): [number, number, number, number] {
+  const [r = 0, g = 0, b = 0, a = 1] = (color.match(/[\d.]+/g) ?? []).map(Number)
+  return [r / 255, g / 255, b / 255, a]
 }
 
 export default LottieAdapter
