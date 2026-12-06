@@ -4,6 +4,7 @@
 //   pnpm measure                       every block in data/final without results
 //   pnpm measure lottie                one block
 //   pnpm measure --data data/final-windows main-frames main-cpu
+//   pnpm measure --check               one short run that only prints the conditions
 //
 // For each run it builds the app fresh, serves it from `vite preview` (never
 // the dev server), checks the conditions it can check itself and runs the
@@ -14,16 +15,18 @@
 // output file, and two batches in one file would mix conditions.
 
 import { spawn, spawnSync } from 'node:child_process'
-import { createWriteStream, existsSync, readFileSync, readdirSync } from 'node:fs'
+import { createWriteStream, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const TOOL = 'animbench@0.2.0'
+const TOOL = 'animbench@0.2.1'
 const PORT = 4173
 const PAGE = `http://localhost:${PORT}/animbench-lab/bench.html`
 const PAUSE_MS = 15_000
 
-/** Plan order. Battery blocks (battery, battery-2…) run only when named: they need a full charge. */
+/** Plan order. Battery blocks (battery, battery-lpm…) run only when named: they need the charger unplugged. */
 const ORDER = [
+  'd10-trace-overhead',
   'main-frames',
   'main-cpu',
   'sweep-vo5',
@@ -41,19 +44,26 @@ const ROOT = resolve(import.meta.dirname, '..')
 
 function parseArgs(argv) {
   let data = 'data/final'
+  let check = false
   const blocks = []
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--data') data = argv[++i] ?? data
+    else if (argv[i] === '--check') check = true
     else if (argv[i] === '--help' || argv[i] === '-h') {
-      console.log('Usage: pnpm measure [--data <dir>] [block ...]')
+      console.log('Usage: pnpm measure [--data <dir>] [block ...]\n       pnpm measure --check')
       process.exit(0)
     } else blocks.push(argv[i])
   }
-  return { data: resolve(ROOT, data), blocks }
+  return { data: resolve(ROOT, data), blocks, check }
 }
 
 function hasResults(dir) {
   return existsSync(join(dir, 'runs.ndjson'))
+}
+
+/** animbench writes summary.csv when a batch ends, even an aborted one; runs without it were cut off. */
+function wasInterrupted(dir) {
+  return existsSync(join(dir, 'config.json')) && hasResults(dir) && !existsSync(join(dir, 'summary.csv'))
 }
 
 function chooseBlocks(dataDir, named) {
@@ -120,6 +130,28 @@ function batch(configPath, logPath) {
   })
 }
 
+/**
+ * A throwaway batch outside the data folder: one short traced run, so the
+ * header shows power source, low power mode, power plan, display rate and
+ * hardware acceleration before hours of measurement are spent.
+ */
+function writeCheckConfig() {
+  const dir = mkdtempSync(join(tmpdir(), 'animbench-check-'))
+  const config = {
+    target: {
+      url: PAGE,
+      matrix: { technique: ['raf'], scene: ['grid'], complexity: ['500'], window: ['20000'], seed: ['42'], mode: ['bench'] },
+    },
+    timing: { readyTimeoutMs: 30_000, runTimeoutMs: 300_000, cooldownMs: 0, traceFrames: true },
+    batch: { repetitions: 1, warmupRuns: 0, shuffle: false, seed: 1, minFramesInWindow: 100 },
+    browser: { headless: false, viewport: { width: 1280, height: 720 }, requireHardwareAcceleration: true, target: 'desktop' },
+    output: { ndjsonPath: 'runs.ndjson', csvPath: 'summary.csv' },
+    labels: { block: 'check' },
+  }
+  writeFileSync(join(dir, 'config.json'), JSON.stringify(config, null, 2))
+  return dir
+}
+
 /** One line per block: run counts and whether every run shares its conditions. */
 function summarise(dir) {
   const file = join(dir, 'runs.ndjson')
@@ -134,9 +166,17 @@ function summarise(dir) {
 }
 
 async function main() {
-  const { data, blocks: named } = parseArgs(process.argv.slice(2))
-  const blocks = chooseBlocks(data, named)
-  if (blocks.length === 0) {
+  const { data, blocks: named, check } = parseArgs(process.argv.slice(2))
+  if (!check && existsSync(data)) {
+    const cut = readdirSync(data).filter((b) => wasInterrupted(join(data, b)))
+    if (cut.length > 0) {
+      throw new Error(
+        `interrupted: ${cut.join(', ')}. Rename runs.ndjson in that folder (for example to runs-interrupted.ndjson) and run again; the block will be measured from the start.`,
+      )
+    }
+  }
+  const blocks = check ? [] : chooseBlocks(data, named)
+  if (!check && blocks.length === 0) {
     console.log(`Nothing to measure in ${data}: every block already has results.`)
     return
   }
@@ -155,7 +195,7 @@ async function main() {
   // Another server on the port would be measured instead of this build.
   if (await answers()) throw new Error(`port ${PORT} is already serving; stop that server first`)
 
-  console.log(`Blocks: ${blocks.join(', ')}\n`)
+  console.log(check ? 'Check run, nothing is saved to the data folder\n' : `Blocks: ${blocks.join(', ')}\n`)
   run('pnpm', ['build'])
   run('npx', ['-y', TOOL, 'install-browser'])
 
@@ -167,6 +207,11 @@ async function main() {
   const results = []
   try {
     await waitForPreview(preview)
+    if (check) {
+      const dir = writeCheckConfig()
+      const code = await batch(join(dir, 'config.json'), join(dir, 'batch.log'))
+      results.push(`check: exit ${code}, ${summarise(dir)}; read the Power and Display lines above`)
+    }
     for (const [index, block] of blocks.entries()) {
       if (index > 0) await new Promise((r) => setTimeout(r, PAUSE_MS))
       const dir = join(data, block)

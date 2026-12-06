@@ -1,0 +1,68 @@
+{
+  "target": {
+    "url": "http://localhost:4173/animbench-lab/bench.html",
+    "matrix": {
+      "technique": [
+        "raf-left-top"
+      ],
+      "scene": [
+        "grid"
+      ],
+      "size": [
+        {
+          "complexity": 100,
+          "window": 10000
+        },
+        {
+          "complexity": 500,
+          "window": 20000
+        },
+        {
+          "complexity": 2000,
+          "window": 20000
+        }
+      ],
+      "seed": [
+        "42"
+      ],
+      "mode": [
+        "bench"
+      ]
+    }
+  },
+  "timing": {
+    "readyTimeoutMs": 30000,
+    "runTimeoutMs": 300000,
+    "cooldownMs": 15000,
+    "cpuSampleIntervalMs": 1000
+  },
+  "batch": {
+    "repetitions": 10,
+    "warmupRuns": 1,
+    "shuffle": true,
+    "seed": 2026120402,
+    "expectedRefreshRateHz": 60,
+    "minFramesInWindow": 100,
+    "requirePowerSource": "ac",
+    "requireLowPowerMode": false
+  },
+  "browser": {
+    "headless": false,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "requireHardwareAcceleration": true,
+    "target": "desktop"
+  },
+  "output": {
+    "ndjsonPath": "runs.ndjson",
+    "csvPath": "summary.csv"
+  },
+  "labels": {
+    "block": "left-top-cpu",
+    "device": "windows-asus",
+    "plan": "docs/final-measurement-plan.md (D9, 4. 12. 2026)",
+    "deviation": "D16"
+  }
+}

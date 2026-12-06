@@ -94,15 +94,17 @@ aggregation happens outside the browser.
 
 ```
 pnpm install
-npx animbench@0.2.0 install-browser
+npx animbench@0.2.1 install-browser
+pnpm measure --check
 pnpm measure --data data/final-<device>
 ```
 
 `pnpm measure` builds the app, serves it from `vite preview` and runs every
 measurement block without results through the pinned
 [animbench](https://github.com/TomasDevs/animbench) release, one after another,
-on macOS, Windows and Linux. The step-by-step guide, in Czech, is in
-[docs/measuring-a-device.md](docs/measuring-a-device.md).
+on macOS, Windows and Linux. `--check` first runs one short throwaway run
+that prints the power, low power mode and display conditions. The step-by-step
+guide, in Czech, is in [docs/measuring-a-device.md](docs/measuring-a-device.md).
 
 ## Documentation
 

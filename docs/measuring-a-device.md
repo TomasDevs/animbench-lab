@@ -1,58 +1,117 @@
 # Jak změřit další zařízení
 
-Postup pro notebook nebo stolní počítač s macOS, Windows nebo Linuxem. Měření
+Postup pro notebook nebo stolní počítač s Windows, macOS nebo Linuxem. Měření
 řídí skript `scripts/measure.mjs`, který na všech systémech funguje stejně.
 Telefony mají vlastní postup v docs/measurement-protocol.md.
 
 Podmínky jednoho běhu popisuje docs/measurement-protocol.md, rozsah a pořadí
-bloků docs/final-measurement-plan.md.
+bloků docs/final-measurement-plan.md (pro Windows odchylka D16).
+
+Příkazy níže se zadávají do PowerShellu (Windows) nebo Terminálu (macOS).
 
 ## 1. Instalace
 
-Potřeba je Node 22 nebo novější, pnpm a git.
+Potřeba je Node 22 nebo novější a git. Na Windows:
+
+1. Node.js LTS z <https://nodejs.org> (instalátor, výchozí volby).
+2. Git z <https://git-scm.com/download/win> (instalátor, výchozí volby).
+3. Nové okno PowerShellu, pak:
 
 ```
+npm install -g pnpm
 git clone https://github.com/TomasDevs/animbench-lab.git
 cd animbench-lab
 pnpm install
-npx animbench@0.2.0 install-browser
+npx animbench@0.2.1 install-browser
 ```
 
-Poslední příkaz stáhne Chromium, se kterým měří animbench 0.2.0. Měří se jím
-na všech zařízeních, takže se výsledky neliší verzí prohlížeče.
+Pokud PowerShell hlásí, že spouštění skriptů je zakázané, pomůže jednou
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` a nové okno.
+
+Poslední příkaz stáhne Chromium, se kterým měří animbench. Měří se jím na všech
+zařízeních, takže se výsledky neliší verzí prohlížeče. Repozitář už obsahuje
+konfigurace pro každé zařízení (například `data/final-windows-asus`); když se
+mezitím změnily, stáhnou se příkazem `git pull`.
 
 ## 2. Ověření grafické akcelerace
 
 U starších počítačů ovladač grafiky někdy akceleraci v Chromu zablokuje.
 Nástroj pak měření odmítne, protože bez kompozitoru na grafické kartě by
-výsledky nebyly srovnatelné. Ověří se to jedním příkazem:
+výsledky nebyly srovnatelné:
 
 ```
-npx animbench@0.2.0 check-gpu
+npx animbench@0.2.1 check-gpu
 ```
 
 Pokud hlásí, že akcelerace není aktivní, zařízení se pro měření nehodí.
 
 ## 3. Příprava zařízení
 
-- napájení ze sítě, režim napájení „Nejlepší výkon“ (Windows) nebo vypnutý
-  Režim nízké spotřeby (macOS)
+Windows (Nastavení):
+
+- Systém → Napájení a baterie → Režim napájení: **Nejlepší výkon**, pro
+  napájení ze sítě i z baterie, pokud je nabídka rozdělená
+- Systém → Napájení a baterie → Spořič energie (starší Windows: Spořič
+  baterie) → automaticky zapnout: **Nikdy**; jinak se při 20 % zapne sám
+  uprostřed bloku na baterii
+- Systém → Obrazovka → Měřítko: **100 %**, aby se okno prohlížeče 1280 × 720
+  celé vešlo na displej; Upřesnit nastavení zobrazení → obnovovací frekvence
+  60 Hz (nebo nejvyšší, kterou displej nabízí, viz krok 5)
+- Windows Update → Pozastavit aktualizace na týden
+- Oznámení → Nerušit
+
+macOS: Režim nízké spotřeby **Nikdy**, režim Nerušit zapnutý.
+
+Vždy:
+
 - jen vestavěný displej, externí monitor odpojený
-- ostatní aplikace zavřené, režim Nerušit zapnutý, aktualizace systému
-  pozastavené
-- zařízení se během měření nepoužívá a okno prohlížeče zůstává viditelné
+- ostatní aplikace zavřené, víko otevřené
+- během měření se zařízení nepoužívá a okno prohlížeče zůstává viditelné,
+  nesmí se minimalizovat ani zakrýt
 
-Uspání během dávky blokuje nástroj sám.
+Uspání a zhasnutí obrazovky během dávky blokuje nástroj sám.
 
-## 4. Konfigurace
+## 4. Kontrolní běh
+
+Před prvním blokem jeden krátký běh, který do dat nic neukládá a vypíše
+podmínky, za kterých by se měřilo:
+
+```
+pnpm measure --check
+```
+
+V hlavičce se kontrolují tři řádky:
+
+- `Power:` napájení (`mains` / `on battery`), `low power mode off` a na Windows
+  název schématu napájení s režimem `best-performance`
+- `Display:` naměřená frekvence (60,0 Hz nebo jiná, kterou displej má)
+- žádné `WARNING`
+
+Na Windows se kontrolní běh zopakuje čtyřikrát: na síti a na baterii, vždy se
+Spořičem energie vypnutým a zapnutým. V řádku `Power:` se musí změna projevit
+(`low power mode off` / `LOW POWER MODE ON`). Pokud tam místo toho stojí
+`not reported`, měření nespouštěj a pošli výstup těchto příkazů z PowerShellu:
+
+```
+[Windows.System.Power.PowerManager,Windows.System.Power,ContentType=WindowsRuntime]::EnergySaverStatus
+Get-CimInstance -Namespace root\cimv2\power -ClassName Win32_PowerPlan -Filter 'IsActive=True'
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
+```
+
+Nepovinné, ale užitečné do popisu zařízení v práci: `powercfg /batteryreport`
+uloží zprávu o baterii (původní a současná kapacita) do aktuální složky.
+
+## 5. Konfigurace
 
 Každé zařízení má vlastní složku s konfiguracemi, aby se data nemíchala:
-`data/final` pro měřicí Mac, `data/final-<zařízení>` pro ostatní, například
-`data/final-windows-asus`. V každé konfiguraci se zkontroluje
-`batch.expectedRefreshRateHz`: musí odpovídat frekvenci vestavěného displeje
-(60, 120, 144…). Rozsah bloků pro slabší zařízení určuje plán.
+`data/final` pro měřicí Mac, `data/final-<zařízení>` pro ostatní. V každé
+konfiguraci je `batch.expectedRefreshRateHz`, který musí odpovídat frekvenci
+z kontrolního běhu. Připravené složky počítají s 60 Hz; jiná frekvence se
+v konfiguracích změní před měřením.
 
-## 5. Měření
+## 6. Měření na síti
+
+Nabíječka připojená, Spořič energie vypnutý:
 
 ```
 pnpm measure --data data/final-windows-asus
@@ -60,23 +119,48 @@ pnpm measure --data data/final-windows-asus
 
 Skript:
 
-1. ověří, že je připojený jen jeden displej (na macOS a Windows),
+1. ověří, že je připojený jen jeden displej,
 2. sestaví aplikaci a spustí `vite preview` (nikdy vývojový server),
 3. pustí za sebou všechny bloky, které ještě nemají výsledky, v pořadí plánu,
-4. ke každému bloku uloží `runs.ndjson`, `summary.csv` a `batch.log` (log zůstává jen lokálně, git ho ignoruje),
+4. ke každému bloku uloží `runs.ndjson`, `summary.csv` a `batch.log`,
 5. na konci vypíše souhrn a upozorní, pokud se podmínky mezi běhy liší.
 
-Jeden blok nebo jejich výběr: `pnpm measure --data <složka> main-frames lottie`.
+Všechny bloky na síti trvají asi 16 hodin. Lze je rozdělit do více sezení:
+měření se přeruší klávesami Ctrl+C a stejný příkaz později pokračuje dalším
+blokem. Blok přerušený uprostřed skript pozná a odmítne pokračovat; jeho
+`runs.ndjson` se přejmenuje (například na `runs-interrupted.ndjson`) a blok se
+změří znovu od začátku. Jednotlivé bloky:
+`pnpm measure --data data/final-windows-asus main-frames lottie`.
+
 Blok, který už výsledky má, skript nepřepíše: nástroj výsledky připisuje, takže
-by se smíchaly dvě dávky. Pro nové měření je potřeba `runs.ndjson` nejdřív
-přesunout jinam.
+by se smíchaly dvě dávky.
 
-Bloky na baterii se spouštějí jen jmenovitě (`pnpm measure battery`), po
-odpojení nabíječky. Blok `battery-lpm` se měří se zapnutým úsporným režimem
-(Režim nízké spotřeby na macOS, Spořič energie na Windows).
+## 7. Měření na baterii
 
-## 6. Předání výsledků
+Bloky na baterii se spouštějí jen jmenovitě, každý po nabití na 100 %
+a odpojení nabíječky:
 
-Složka zařízení se odešle do repozitáře (`git push`) nebo zkopíruje. Před
-analýzou se ověří, že všechny běhy mají stejnou verzi nástroje, prohlížeč
-a displej.
+```
+pnpm measure --data data/final-windows-asus battery
+```
+
+Spořič energie vypnutý (a automatické zapnutí na Nikdy, viz krok 3).
+
+```
+pnpm measure --data data/final-windows-asus battery-lpm
+```
+
+Spořič energie zapnutý ručně (Zapnout teď / Vždy). Na macOS Režim nízké
+spotřeby „Jen při napájení z baterie“.
+
+Nástroj stav spořiče hlídá: blok `battery` se se zapnutým spořičem nespustí,
+`battery-lpm` s vypnutým. Když baterie klesne na 5 %, nástroj blok ukončí;
+naměřené běhy zůstanou a zbytek se doměří v dalším sezení. Po měření se
+spořič vrátí do původního nastavení.
+
+## 8. Předání výsledků
+
+Celá složka zařízení (`data/final-windows-asus`, včetně `batch.log`) se
+zabalí do ZIPu a přenese na měřicí Mac, nebo se odešle do repozitáře
+(`git push`). Před analýzou se ověří, že všechny běhy mají stejnou verzi
+nástroje, prohlížeč a displej.
