@@ -1,0 +1,26 @@
+scene,complexity,metric,pair,before,after
+composite,100,main_thread_busy_ratio,css-keyframes – waapi,False,True
+composite,100,renderer_cpu_ratio,css-transition – waapi,False,True
+composite,100,renderer_cpu_ratio,motion – raf,True,False
+composite,100,gpu_process_cpu_ratio,css-keyframes – waapi,True,False
+composite,500,main_thread_busy_ratio,css-keyframes – css-transition,True,False
+composite,500,main_thread_busy_ratio,css-keyframes – raf,True,False
+composite,500,renderer_cpu_ratio,css-keyframes – css-transition,True,False
+composite,500,renderer_cpu_ratio,css-keyframes – gsap,True,False
+composite,500,renderer_cpu_ratio,css-keyframes – raf,True,False
+composite,500,renderer_cpu_ratio,css-transition – gsap,True,False
+composite,500,renderer_cpu_ratio,css-transition – motion,True,False
+composite,500,gpu_process_cpu_ratio,css-keyframes – waapi,True,False
+composite,500,gpu_process_cpu_ratio,gsap – motion,True,False
+composite,500,gpu_busy_ratio,gsap – motion,True,False
+composite,2000,main_thread_busy_ratio,css-keyframes – raf,True,False
+composite,2000,gpu_process_cpu_ratio,css-keyframes – css-transition,True,False
+composite,2000,gpu_process_cpu_ratio,css-keyframes – motion,True,False
+composite,2000,gpu_process_cpu_ratio,gsap – motion,True,False
+composite,2000,gpu_process_cpu_ratio,motion – raf,True,False
+composite,2000,gpu_process_cpu_ratio,motion – waapi,True,False
+grid,100,main_thread_busy_ratio,css-keyframes – waapi,True,False
+grid,500,renderer_cpu_ratio,css-transition – gsap,False,True
+grid,500,gpu_process_cpu_ratio,css-keyframes – waapi,True,False
+grid,500,gpu_process_cpu_ratio,css-transition – motion,True,False
+grid,500,gpu_busy_ratio,css-keyframes – motion,True,False

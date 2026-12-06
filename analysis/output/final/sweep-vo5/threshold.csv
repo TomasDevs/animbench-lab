@@ -1,0 +1,5 @@
+technique,display threshold,display 500,display 800,display 1200,display 1500,display 2000,probe threshold,probe 500,probe 800,probe 1200,probe 1500,probe 2000
+css-keyframes,≥ 2000,1,1,1,1,1,≥ 2000,1,1,1,1,1
+css-transition,≥ 2000,1.00001,1,1,1,0.998335,1500,1.00001,1.00001,1,0.999587,0.790902
+raf,≥ 2000,1,1,1,1,1,≥ 2000,1,1.00001,1,1.00001,1
+waapi,≥ 2000,1,1,1,1,1,≥ 2000,1.00001,1,1,1,1.00001

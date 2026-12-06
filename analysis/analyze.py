@@ -16,6 +16,10 @@ runs separated completely (Cliff's delta = 1, Holm p = 0.052).
 
 Usage:
     .venv/bin/python analyze.py ../data/pilot output/pilot
+    .venv/bin/python analyze.py final ../data/final output/final
+
+The second form analyses every block of the final measurement on one device,
+see final.py.
 """
 
 from __future__ import annotations
@@ -53,7 +57,11 @@ TESTED_METRICS = ("refresh_ratio", "over_budget_ratio", "p1_fps")
 EQUIVALENCE_MARGIN: dict[str, float] = {
     "refresh_ratio": 0.02,
     "over_budget_ratio": 0.02,
+    "moved_refresh_ratio": 0.02,
+    "moved_over_budget_ratio": 0.02,
 }
+
+NAN = float("nan")
 
 
 @dataclass
@@ -73,16 +81,157 @@ class Run:
     sd_interval_ms: float
     # Share of intervals lasting 1, 2, 3, 4 and 5 or more frame budgets.
     budget_buckets: tuple[float, ...]
+    # Frames that moved the picture on the display, from the compositor trace
+    # (D10). NaN when the run carries no trace.
+    moved_refresh_ratio: float = NAN
+    moved_over_budget_ratio: float = NAN
+    moved_p1_fps: float = NAN
+    moved_max_interval_ms: float = NAN
+    moved_frames: float = NAN
+    stale_frames: float = NAN
+    dropped_frames: float = NAN
+    no_update_frames: float = NAN
+    display_swaps: float = NAN
+    # CPU and GPU load over the same span (VO1). NaN when the run did not sample.
+    main_thread_busy_ratio: float = NAN
+    main_thread_script_ratio: float = NAN
+    main_thread_style_ratio: float = NAN
+    main_thread_layout_ratio: float = NAN
+    renderer_cpu_ratio: float = NAN
+    gpu_process_cpu_ratio: float = NAN
+    gpu_busy_ratio: float = NAN
+    gpu_idle_ratio: float = NAN
+
+
+def measured_span(record: dict) -> tuple[float, float]:
+    """The steady-state window, or the run as the page timed it."""
+    meta = record["meta"]
+    return (meta.get("steadyStateFromMs", record["startTime"]),
+            meta.get("steadyStateToMs", record["endTime"]))
+
+
+def window_timestamps(record: dict) -> np.ndarray:
+    timestamps = np.asarray(record["timestamps"], dtype=float)
+    start, end = measured_span(record)
+    return timestamps[(timestamps >= start) & (timestamps <= end)]
 
 
 def window_intervals(record: dict) -> np.ndarray:
     """Frame intervals whose both timestamps fall inside the steady state."""
-    timestamps = np.asarray(record["timestamps"], dtype=float)
-    meta = record["meta"]
-    start = meta.get("steadyStateFromMs", record["startTime"])
-    end = meta.get("steadyStateToMs", record["endTime"])
-    inside = timestamps[(timestamps >= start) & (timestamps <= end)]
-    return np.diff(inside)
+    return np.diff(window_timestamps(record))
+
+
+# PipelineReporter state codes and animation flags as animbench stores them
+# (animbench src/trace/compositor-frames.ts).
+PRESENTED_ALL, PRESENTED_PARTIAL, DROPPED = "A", "P", "D"
+FLAG_COMPOSITOR_ANIMATION = 1
+
+
+def frame_outcome(regular: str, forked: str, regular_flags: int, forked_flags: int) -> str:
+    """moved, stale, dropped or no-update, the same rule as animbench's frameOutcome."""
+    def moved(code: str, flags: int) -> bool:
+        return code == PRESENTED_ALL or (code == PRESENTED_PARTIAL and flags & FLAG_COMPOSITOR_ANIMATION)
+    if moved(regular, regular_flags) or moved(forked, forked_flags):
+        return "moved"
+    if PRESENTED_ALL in (regular, forked) or PRESENTED_PARTIAL in (regular, forked):
+        return "stale"
+    if DROPPED in (regular, forked):
+        return "dropped"
+    return "no-update"
+
+
+def compositor_metrics(record: dict) -> dict:
+    """Display-side metrics of one run, recomputed from the stored trace frames.
+
+    Mirrors animbench's computeCompositorMetrics: the vsync (begin) times of the
+    frames that moved the picture inside the steady-state window go through the
+    same formulas as the probe's timestamps. Frames that did not move the
+    picture are not counted and show up as longer intervals.
+    """
+    frames = (record.get("trace") or {}).get("frames")
+    if not frames:
+        return {}
+    start, end = measured_span(record)
+    budget = record["baseline"]["frameIntervalMs"]
+    rate = record["baseline"]["refreshRateHz"]
+    counts = {"moved": 0, "stale": 0, "dropped": 0, "no-update": 0}
+    moved = []
+    regular, forked = frames["regular"], frames["forked"]
+    regular_flags, forked_flags = frames["regularFlags"], frames["forkedFlags"]
+    for index, begin in enumerate(frames["begin"]):
+        if begin < start or begin > end:
+            continue
+        outcome = frame_outcome(regular[index], forked[index],
+                                int(regular_flags[index]), int(forked_flags[index]))
+        counts[outcome] += 1
+        if outcome == "moved":
+            moved.append(begin)
+    swaps = [t for t in record["trace"].get("displaySwaps", []) if start <= t <= end]
+    result = {"moved_frames": counts["moved"], "stale_frames": counts["stale"],
+              "dropped_frames": counts["dropped"], "no_update_frames": counts["no-update"],
+              "display_swaps": len(swaps)}
+    if len(moved) < 2:
+        return result
+    intervals = np.diff(np.asarray(moved, dtype=float))
+    mean_fps = 1000.0 / intervals.mean()
+    result.update({
+        "moved_refresh_ratio": mean_fps / rate,
+        "moved_over_budget_ratio": float(np.mean(intervals > budget * OVER_BUDGET_FACTOR)),
+        "moved_p1_fps": 1000.0 / np.percentile(intervals, 99),
+        "moved_max_interval_ms": float(intervals.max()),
+    })
+    return result
+
+
+CPU_COUNTERS = {
+    "task": lambda s: s["mainThread"]["taskMs"],
+    "script": lambda s: s["mainThread"]["scriptMs"],
+    "style": lambda s: s["mainThread"]["styleMs"],
+    "layout": lambda s: s["mainThread"]["layoutMs"],
+    "renderer": lambda s: (s.get("processCpuMs") or {}).get("renderer", NAN),
+    "gpu": lambda s: (s.get("processCpuMs") or {}).get("gpu", NAN),
+}
+
+
+def counter_at(samples: list[dict], t: float, counter) -> float:
+    """A cumulative counter at time t, interpolated between the samples around it."""
+    for before, after in zip(samples, samples[1:]):
+        if before["t"] <= t <= after["t"]:
+            if after["t"] == before["t"]:
+                return float(counter(before))
+            fraction = (t - before["t"]) / (after["t"] - before["t"])
+            return float(counter(before) + (counter(after) - counter(before)) * fraction)
+    return NAN
+
+
+def cpu_metrics(record: dict) -> dict:
+    """Shares of wall time over the probe's steady-state span, as animbench computes them."""
+    samples = record.get("cpuSamples") or []
+    inside = window_timestamps(record)
+    if len(samples) < 2 or inside.size < 2:
+        return {}
+    start, end = float(inside[0]), float(inside[-1])
+    if start < samples[0]["t"] or end > samples[-1]["t"]:
+        return {}
+    span = end - start
+
+    def share(name: str) -> float:
+        counter = CPU_COUNTERS[name]
+        return (counter_at(samples, end, counter) - counter_at(samples, start, counter)) / span
+
+    readings = [s["gpuUtilization"] for s in samples
+                if start <= s["t"] <= end and isinstance(s.get("gpuUtilization"), (int, float))]
+    idle = record.get("gpuIdleUtilization")
+    return {
+        "main_thread_busy_ratio": share("task"),
+        "main_thread_script_ratio": share("script"),
+        "main_thread_style_ratio": share("style"),
+        "main_thread_layout_ratio": share("layout"),
+        "renderer_cpu_ratio": share("renderer"),
+        "gpu_process_cpu_ratio": share("gpu"),
+        "gpu_busy_ratio": float(np.mean(readings)) / 100 if readings else NAN,
+        "gpu_idle_ratio": idle / 100 if isinstance(idle, (int, float)) else NAN,
+    }
 
 
 BUCKETS = 5
@@ -124,6 +273,8 @@ def run_metrics(record: dict) -> Run | None:
         max_interval_ms=float(intervals.max()),
         sd_interval_ms=float(intervals.std(ddof=1)),
         budget_buckets=budget_buckets(intervals, budget),
+        **compositor_metrics(record),
+        **cpu_metrics(record),
     )
 
 
@@ -269,14 +420,34 @@ def epsilon_squared(h: float, n: int) -> float:
     return h / (n - 1) if n > 1 else float("nan")
 
 
+OPTIONAL_METRICS = ("moved_refresh_ratio", "moved_over_budget_ratio", "moved_p1_fps",
+                    "moved_max_interval_ms", "moved_frames", "stale_frames", "dropped_frames",
+                    "no_update_frames", "display_swaps", "main_thread_busy_ratio",
+                    "main_thread_script_ratio", "main_thread_style_ratio",
+                    "main_thread_layout_ratio", "renderer_cpu_ratio", "gpu_process_cpu_ratio",
+                    "gpu_busy_ratio", "gpu_idle_ratio")
+
+
+def present(runs: list[Run], metric: str) -> bool:
+    """Whether any run carries the metric; older data has no trace or CPU samples."""
+    return any(np.isfinite(getattr(r, metric)) for r in runs)
+
+
+def run_rows(runs: list[Run]) -> list[dict]:
+    """Per-run rows without the columns no run of this data set has."""
+    absent = {m for m in OPTIONAL_METRICS if not present(runs, m)} | {"budget_buckets"}
+    return [{k: v for k, v in asdict(r).items() if k not in absent} for r in runs]
+
+
 def describe(runs: list[Run]) -> list[dict]:
     rows = []
     keys = sorted({(r.scene, r.complexity, r.technique) for r in runs})
+    extra = tuple(m for m in OPTIONAL_METRICS if present(runs, m))
     for scene, complexity, technique in keys:
         group = [r for r in runs if (r.scene, r.complexity, r.technique) == (scene, complexity, technique)]
         row = {"scene": scene, "complexity": complexity, "technique": technique, "runs": len(group)}
         for metric in ("refresh_ratio", "over_budget_ratio", "p1_fps", "p5_fps", "mean_fps",
-                       "max_interval_ms", "sd_interval_ms", "frames_in_window"):
+                       "max_interval_ms", "sd_interval_ms", "frames_in_window") + extra:
             values = np.array([getattr(r, metric) for r in group], dtype=float)
             row[f"{metric}_median"] = float(np.median(values))
             row[f"{metric}_min"] = float(values.min())
@@ -285,7 +456,7 @@ def describe(runs: list[Run]) -> list[dict]:
     return rows
 
 
-def compare(runs: list[Run]) -> tuple[list[dict], list[dict]]:
+def compare(runs: list[Run], metrics: tuple[str, ...] = TESTED_METRICS) -> tuple[list[dict], list[dict]]:
     """Omnibus test per cell, then every pair in every cell.
 
     Pairs are computed for all cells, not only where the omnibus test was
@@ -302,7 +473,9 @@ def compare(runs: list[Run]) -> tuple[list[dict], list[dict]]:
         if len(techniques) < 2:
             continue  # a single technique, as on parallax, has nothing to compare
 
-        for metric in TESTED_METRICS:
+        for metric in metrics:
+            if not present(cell, metric):
+                continue
             groups = {
                 t: np.array([getattr(r, metric) for r in cell if r.technique == t], dtype=float)
                 for t in techniques
@@ -396,6 +569,13 @@ def summary(data_dir: Path, runs: list[Run], omnibus: list[dict], pairwise: list
             "equivalentTo": sum(p["equivalent"] for p in pairs),
             "compared": len(pairs),
         })
+        if "moved_refresh_ratio_median" in row:
+            combos[-1].update({
+                "movedRefreshRatio": row["moved_refresh_ratio_median"],
+                "movedRefreshRatioMin": row["moved_refresh_ratio_min"],
+                "movedRefreshRatioMax": row["moved_refresh_ratio_max"],
+                "runMovedRefreshRatios": [r.moved_refresh_ratio for r in group],
+            })
     return {
         "dataset": data_dir.name,
         "devices": sorted(DATASET.get("devices", [])),
@@ -423,6 +603,10 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 
 def main() -> None:
+    if len(sys.argv) == 4 and sys.argv[1] == "final":
+        import final
+        final.main(Path(sys.argv[2]), Path(sys.argv[3]))
+        return
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     data_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
@@ -433,8 +617,7 @@ def main() -> None:
         sys.exit(f"No valid runs in {data_dir}")
 
     omnibus, pairwise = compare(runs)
-    write_csv(out_dir / "runs.csv",
-              [{k: v for k, v in asdict(r).items() if k != "budget_buckets"} for r in runs])
+    write_csv(out_dir / "runs.csv", run_rows(runs))
     write_csv(out_dir / "descriptive.csv", describe(runs))
     write_csv(out_dir / "kruskal_wallis.csv", omnibus)
     write_csv(out_dir / "mann_whitney_holm.csv", pairwise)

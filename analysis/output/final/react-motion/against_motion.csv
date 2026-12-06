@@ -1,0 +1,10 @@
+complexity,metric,n_x,n_y,median_x,median_y,shift,ci95_low,ci95_high,ci90_low,ci90_high,p_raw,margin,equivalent,p_holm,significant
+100,moved_refresh_ratio,10,10,1,1.00001,-1.30218e-06,-3.46569e-05,0.000166507,-2.25374e-05,0.000158598,0.677585,0.02,True,1,False
+500,moved_refresh_ratio,10,10,1.00001,1.00001,-2.50211e-07,-3.70827e-05,6.50548e-07,-3.01263e-05,6.00506e-07,0.570315,0.02,True,1,False
+2000,moved_refresh_ratio,10,10,1,1,5.00421e-08,-5.50463e-07,5.50462e-07,-3.50295e-07,5.0042e-07,0.733053,0.02,True,1,False
+100,refresh_ratio,10,10,0.999998,1,-1.00167e-05,-4.00654e-05,0.000170314,-3.005e-05,0.000160297,0.492195,0.02,True,0.98439,False
+500,refresh_ratio,10,10,1,1,-2.22045e-16,-3.50309e-05,5.00421e-06,-3.50305e-05,5.00421e-06,0.592923,0.02,True,0.98439,False
+2000,refresh_ratio,10,10,1,1.00001,-2.22045e-16,-5.00421e-06,0,-5.00421e-06,0,0.151911,0.02,True,0.455732,False
+100,moved_over_budget_ratio,10,10,0,0,0,0,0,0,0,1,0.02,True,1,False
+500,moved_over_budget_ratio,10,10,0,0,0,0,0,0,0,1,0.02,True,1,False
+2000,moved_over_budget_ratio,10,10,0,0,0,0,0,0,0,1,0.02,True,1,False

@@ -583,14 +583,50 @@ Hodgesův–Lehmannův posun s 95% intervalem a test rovnocennosti s mezí 0,02.
 
 Výsledek (6. 12. 2026, předběžný, analýza ho zopakuje). Blok `battery` po
 doplnění z `battery-2`: všech šest technik se od napájení ze sítě liší nejvýš
-o 0,005 v podílu obnovovací frekvence; pět je rovnocenných v mezi 0,02,
-css-transition těsně ne (posun −0,005 [−0,020; +0,013], rozdíl nevýznamný).
+o 0,005 v podílu obnovovací frekvence a všech šest je rovnocenných v mezi 0,02
+podle 90% intervalu, jak stanovuje kapitola Vyhodnocení (css-transition: posun
+sondy −0,005, 95% interval [−0,020; +0,013]; displej +0,001).
 Blok `battery-lpm` (start při 79 %, konec 57 %, Režim nízké spotřeby zapnutý ve
 všech 66 bězích): sonda klesla u všech technik (raf 0,92, waapi 0,91, gsap 0,89,
 motion 0,83, css-keyframes 0,79, css-transition 0,40). Na displeji si ale
 techniky běžící na kompozitoru udržely plnou frekvenci (css-keyframes i waapi
 0,998), kdežto techniky řízené hlavním vláknem klesly spolu se sondou (raf 0,92,
-gsap 0,89, motion 0,83) a css-transition na 0,79 s přibližně 248 zahozenými
-snímky za běh.
+gsap 0,89, motion 0,83) a css-transition na 0,80 (medián) s přibližně 248
+zahozenými snímky za běh. Úplné výsledky v analysis/output/final/report.md.
 
 Bloky začínající na `battery` spouští `pnpm measure` jen jmenovitě.
+
+**D16, 6. 12. 2026: druhé zařízení, Windows, animbench 0.2.1.** Druhým
+notebookem je ASUS VivoBook S14 S410UA (koupen 1/2019): Intel Core i5-8250U
+(4 jádra, 8 vláken, 1,6 až 3,4 GHz), integrovaná grafika Intel UHD 620, 16 GB
+DDR4 (rozšířeno z 8 GB), vestavěný displej 14" 1920 × 1080 TN 60 Hz,
+Windows 11, baterie 42 Wh. Měří se stejným plánem jako Mac, konfigurace jsou
+v `data/final-windows-asus/`.
+
+Odchylky od měření na Macu:
+
+- Verze nástroje 0.2.1 místo 0.2.0 (odchylka od D13). Proti 0.2.0 přidává jen
+  diagnostiku napájení na Windows: stav Spořiče energie (`lowPowerMode`),
+  schéma a režim napájení (`powerPlan`) a volbu `requireLowPowerMode`.
+  Playwright 1.62.1 a Chromium 151.0.7922.34 zůstávají, měření se nemění.
+  Data z Macu zůstávají z 0.2.0; analýza ověřuje jednotnou verzi v rámci
+  jednoho zařízení.
+- Všechny konfigurace nesou `requireLowPowerMode`: `false`, u `battery-lpm`
+  `true`. Blok se v jiném stavu spořiče nespustí a běh, během kterého se stav
+  změnil, se zahodí.
+- Blok `battery` bez dolní meze 80 %, s pojistkou 5 % (jako v D15).
+- Zařazen i blok `d10-trace-overhead` (44 běhů): režie záznamu kompozitoru
+  může být na slabším procesoru větší než na M3 a záznam je zapnutý ve všech
+  blocích snímků. Vyhodnocení stejné jako v D10; kdyby rozdíl překročil mez
+  0,02, porovnávají se na tomto zařízení techniky jen mezi sebou v rámci
+  bloků se záznamem a uvede se to.
+- Podmínky Windows: režim napájení Nejlepší výkon na síti i na baterii, takže
+  se blok `battery` od sítě liší jen zdrojem napájení; automatické zapnutí
+  Spořiče energie Nikdy, aby se při 20 % nezapnul uprostřed bloku; měřítko
+  displeje 100 %, aby se okno 1280 × 720 vešlo na displej. Režim a schéma
+  napájení nástroj zapisuje ke každému běhu.
+- Před prvním blokem kontrolní běh `pnpm measure --check` na síti i na
+  baterii, se spořičem vypnutým i zapnutým, který ověří, že nástroj stav
+  napájení na tomto zařízení skutečně čte.
+
+Měří autor sám podle docs/measuring-a-device.md.

@@ -1,0 +1,31 @@
+scene,complexity,metric,H,p,epsilon_squared,n,note
+grid,500,moved_refresh_ratio,2.269,0.518485,0.0581796,40,
+grid,500,moved_over_budget_ratio,0,1,0,40,all values identical
+grid,500,moved_p1_fps,13.5556,0.00357691,0.34758,40,
+grid,500,refresh_ratio,5.70785,0.126722,0.146355,40,
+grid,500,over_budget_ratio,0,1,0,40,all values identical
+grid,500,p1_fps,15.5501,0.00140209,0.39872,40,
+grid,800,moved_refresh_ratio,4.44588,0.217169,0.113997,40,
+grid,800,moved_over_budget_ratio,0,1,0,40,all values identical
+grid,800,moved_p1_fps,0.743484,0.862931,0.0190637,40,
+grid,800,refresh_ratio,2.71523,0.437646,0.0696212,40,
+grid,800,over_budget_ratio,0,1,0,40,all values identical
+grid,800,p1_fps,2.0328,0.565626,0.0521231,40,
+grid,1200,moved_refresh_ratio,18.059,0.000427698,0.463051,40,
+grid,1200,moved_over_budget_ratio,0,1,0,40,all values identical
+grid,1200,moved_p1_fps,5.74098,0.124915,0.147205,40,
+grid,1200,refresh_ratio,4.99689,0.172025,0.128125,40,
+grid,1200,over_budget_ratio,0,1,0,40,all values identical
+grid,1200,p1_fps,6.53496,0.0882938,0.167563,40,
+grid,1500,moved_refresh_ratio,6.13773,0.105098,0.157378,40,
+grid,1500,moved_over_budget_ratio,0,1,0,40,all values identical
+grid,1500,moved_p1_fps,7.65073,0.0538094,0.196173,40,
+grid,1500,refresh_ratio,5.2205,0.156345,0.133859,40,
+grid,1500,over_budget_ratio,16.6382,0.000838734,0.426621,40,
+grid,1500,p1_fps,6.8979,0.0752243,0.176869,40,
+grid,2000,moved_refresh_ratio,22.1396,6.10116e-05,0.567681,40,
+grid,2000,moved_over_budget_ratio,38.1791,2.59009e-08,0.978953,40,
+grid,2000,moved_p1_fps,4.12244,0.248543,0.105704,40,
+grid,2000,refresh_ratio,24.0305,2.46159e-05,0.616168,40,
+grid,2000,over_budget_ratio,35.6318,8.95819e-08,0.913636,40,
+grid,2000,p1_fps,22.2097,5.89937e-05,0.569481,40,

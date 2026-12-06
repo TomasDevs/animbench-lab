@@ -16,10 +16,22 @@ python3 -m venv .venv
 `output/pilot/figures/`: PNG at 300 dpi and SVG, Czech labels with a decimal
 comma, and `popisky.md` with the captions in the thesis format.
 
-The final measurement is processed block by block, one folder of
-`../data/final/` at a time, for example `../data/final/main-frames` into
-`output/final/main-frames`. A folder mixing runs with and without CPU sampling is
-refused.
+The final measurement of one device is processed in one go:
+
+```sh
+.venv/bin/python analyze.py final ../data/final output/final
+```
+
+`final.py` first checks that every block shares tool version, browser and
+display and meets its power and low power mode rules, and that the metrics
+recomputed here match animbench's `summary.csv`; it stops on any mismatch. Then
+it analyses each block (main matrix with display and probe metrics, VO1 CPU and
+GPU with the D8 sensitivity check, sweep thresholds, separate regimes) and the
+paired comparisons of the plan (left/top and React Motion against their
+references, battery against mains, low power mode against battery, trace
+overhead). Everything is summarised in `output/final/report.md`. A single block
+folder can still be analysed on its own with the first form; a folder mixing
+runs with and without CPU sampling is refused.
 
 ## What it does
 
