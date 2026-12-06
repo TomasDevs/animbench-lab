@@ -63,7 +63,7 @@ Skript:
 1. ověří, že je připojený jen jeden displej (na macOS a Windows),
 2. sestaví aplikaci a spustí `vite preview` (nikdy vývojový server),
 3. pustí za sebou všechny bloky, které ještě nemají výsledky, v pořadí plánu,
-4. ke každému bloku uloží `runs.ndjson`, `summary.csv` a `batch.log`,
+4. ke každému bloku uloží `runs.ndjson`, `summary.csv` a `batch.log` (log zůstává jen lokálně, git ho ignoruje),
 5. na konci vypíše souhrn a upozorní, pokud se podmínky mezi běhy liší.
 
 Jeden blok nebo jejich výběr: `pnpm measure --data <složka> main-frames lottie`.
