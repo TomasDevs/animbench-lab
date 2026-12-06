@@ -12,7 +12,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && tsc -p tsconfig.node.json && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "measure": "node scripts/measure.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

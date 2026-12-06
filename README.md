@@ -90,10 +90,28 @@ The page exposes `window.__benchReady`, `__benchStart`, `__benchResult`,
 `__benchDone` and `__benchError`. Only raw frame timestamps are collected;
 aggregation happens outside the browser.
 
+## Measuring a device
+
+```
+pnpm install
+npx animbench@0.2.0 install-browser
+pnpm measure --data data/final-<device>
+```
+
+`pnpm measure` builds the app, serves it from `vite preview` and runs every
+measurement block without results through the pinned
+[animbench](https://github.com/TomasDevs/animbench) release, one after another,
+on macOS, Windows and Linux. The step-by-step guide, in Czech, is in
+[docs/measuring-a-device.md](docs/measuring-a-device.md).
+
 ## Documentation
 
 - [docs/measurement-protocol.md](docs/measurement-protocol.md) — the conditions
   a measurement run must satisfy
+- [docs/final-measurement-plan.md](docs/final-measurement-plan.md) — the
+  pre-registered plan of the final measurement and its recorded deviations
+- [docs/measuring-a-device.md](docs/measuring-a-device.md) — how to measure
+  another computer with `pnpm measure`
 - [docs/thesis-context.md](docs/thesis-context.md) — goals, research questions
   and the reasoning behind the comparability rules
 - [docs/theory-digest.md](docs/theory-digest.md) — findings from the literature

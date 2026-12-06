@@ -38,9 +38,11 @@ src/bench/      bench.html entry, URL parameters, demo panel
 src/validate/   trajectory sampling and comparison
 src/react/      react.html entry
 src/types/      shared type definitions
+scripts/        measure.mjs, runs measurement blocks through the pinned animbench
 
 Measurement runs are served from `pnpm preview`, never from the dev server: the
 development client is another script on the main thread.
+`pnpm measure` builds, serves and runs the blocks; see docs/measuring-a-device.md.
 
 ## AnimationSpec
 
