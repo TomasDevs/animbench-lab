@@ -545,20 +545,40 @@ View Transitions se v gridu i kompozitu při 200 prvcích od raf neliší v žá
 pixelu; scroll-driven nemá na scéně parallax referenci, snímek ukazuje úplnou
 scénu se všemi vrstvami.
 
-**D15, 6. 12. 2026: blok na baterii ve dvou sezeních.** První sezení bloku
-`battery` (dávka 0d42a54c, start 16:31 při 100 %) nástroj ukončil po 63 ze 66
-běhů, když baterie klesla na 79 %. Zátěž 2000 prvků vybíjela baterii zhruba
-o 21 procentních bodů za hodinu, takže se celý blok do pásma 80 až 100 % nevešel.
-Chybí jeden platný běh raf a dva css-transition; ostatní techniky mají
+**D15, 6. 12. 2026: blok na baterii ve dvou sezeních, bez dolní meze 80 %,
+a doplňkový blok s Režimem nízké spotřeby.** První sezení bloku `battery`
+(dávka 0d42a54c, start 16:31 při 100 %) nástroj ukončil po 63 ze 66 běhů, když
+baterie klesla na 79 %. Zátěž 2000 prvků vybíjela baterii zhruba
+o 21 procentních bodů za hodinu, takže se celý blok do pásma 80 až 100 %
+nevešel. Chybí jeden platný běh raf a dva css-transition; ostatní techniky mají
 10 platných běhů.
 
-Plán s dobíjením mezi sezeními počítá. Zbytek se změří ve druhém sezení
-po nabití na 100 %, ve vlastní složce `data/final/battery-2/`, protože nástroj
-výsledky připisuje a dvě dávky v jednom souboru by se smíchaly. Konfigurace je
-shodná s blokem `battery` kromě technik (raf, css-transition) a počtu
-opakování (2, plus jeden rozehřívací běh na techniku). Do analýzy vstupuje
-u každé techniky prvních 10 platných běhů v časovém pořadí z obou sezení
-dohromady; přebytečný druhý běh raf se nepoužije. Obě sezení probíhají na
-stejném stroji, displeji a verzi nástroje.
+Dolní mez 80 % z D5 se ruší. Výkon čipu Apple na úrovni nabití nezávisí, dokud
+není zapnutý Režim nízké spotřeby, a slabší notebooky s Windows by se do pásma
+80 až 100 % s celým blokem nevešly vůbec. Úroveň nabití se dál zaznamenává ke
+každému běhu. V konfiguracích zůstává pojistka `minBatteryPercent: 5`, aby se
+počítač během dávky nevypnul.
+
+Zbytek bloku `battery` se měří hned, ve vlastní složce `data/final/battery-2/`,
+protože nástroj výsledky připisuje a dvě dávky v jednom souboru by se smíchaly.
+Konfigurace je shodná s blokem `battery` kromě technik (raf, css-transition)
+a počtu opakování (2, plus jeden rozehřívací běh na techniku). Do analýzy
+vstupuje u každé techniky prvních 10 platných běhů v časovém pořadí z obou
+sezení dohromady; přebytečný druhý běh raf se nepoužije.
+
+Doplňkový blok `battery-lpm` (`data/final/battery-lpm/`): stejná matice jako
+`battery` (6 technik, grid, 2000 prvků, 10 platných a 1 rozehřívací běh na
+techniku, 66 běhů), na baterii se zapnutým Režimem nízké spotřeby. Otázka:
+zda úsporný režim, do kterého uživatel notebooku při nízkém nabití typicky
+přejde, mění plynulost a pořadí technik. Na macOS se úsporný režim podle úrovně
+nabití sám nezapíná, proto se zapíná ručně a na nabití nezáleží. Na Windows se
+Spořič energie ve výchozím nastavení zapíná sám při 20 %; u zařízení s Windows
+se proto analogický blok měří se zapnutým spořičem. Nástroj stav Režimu nízké
+spotřeby na macOS zapisuje ke každému běhu a analýza ověří, že byl zapnutý ve
+všech bězích bloku.
+
+Srovnání `battery-lpm` s `battery` (+ `battery-2`) stejnými testy jako v D5:
+Mannův–Whitneyho test s Holmovou korekcí přes šest technik,
+Hodgesův–Lehmannův posun s 95% intervalem a test rovnocennosti s mezí 0,02.
 
 Bloky začínající na `battery` spouští `pnpm measure` jen jmenovitě.

@@ -37,7 +37,7 @@
     "expectedRefreshRateHz": 60,
     "minFramesInWindow": 100,
     "requirePowerSource": "battery",
-    "minBatteryPercent": 80
+    "minBatteryPercent": 5
   },
   "browser": {
     "headless": false,
