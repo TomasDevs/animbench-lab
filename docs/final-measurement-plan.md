@@ -544,3 +544,21 @@ porovná s referencí u každé takové techniky před jejím měřením. Proved
 View Transitions se v gridu i kompozitu při 200 prvcích od raf neliší v žádném
 pixelu; scroll-driven nemá na scéně parallax referenci, snímek ukazuje úplnou
 scénu se všemi vrstvami.
+
+**D15, 6. 12. 2026: blok na baterii ve dvou sezeních.** První sezení bloku
+`battery` (dávka 0d42a54c, start 16:31 při 100 %) nástroj ukončil po 63 ze 66
+běhů, když baterie klesla na 79 %. Zátěž 2000 prvků vybíjela baterii zhruba
+o 21 procentních bodů za hodinu, takže se celý blok do pásma 80 až 100 % nevešel.
+Chybí jeden platný běh raf a dva css-transition; ostatní techniky mají
+10 platných běhů.
+
+Plán s dobíjením mezi sezeními počítá. Zbytek se změří ve druhém sezení
+po nabití na 100 %, ve vlastní složce `data/final/battery-2/`, protože nástroj
+výsledky připisuje a dvě dávky v jednom souboru by se smíchaly. Konfigurace je
+shodná s blokem `battery` kromě technik (raf, css-transition) a počtu
+opakování (2, plus jeden rozehřívací běh na techniku). Do analýzy vstupuje
+u každé techniky prvních 10 platných běhů v časovém pořadí z obou sezení
+dohromady; přebytečný druhý běh raf se nepoužije. Obě sezení probíhají na
+stejném stroji, displeji a verzi nástroje.
+
+Bloky začínající na `battery` spouští `pnpm measure` jen jmenovitě.

@@ -71,7 +71,7 @@ Blok, který už výsledky má, skript nepřepíše: nástroj výsledky připisu
 by se smíchaly dvě dávky. Pro nové měření je potřeba `runs.ndjson` nejdřív
 přesunout jinam.
 
-Blok na baterii se spouští jen jmenovitě (`pnpm measure battery`), po nabití
+Bloky na baterii se spouštějí jen jmenovitě (`pnpm measure battery`), po nabití
 na 100 % a odpojení nabíječky.
 
 ## 6. Předání výsledků

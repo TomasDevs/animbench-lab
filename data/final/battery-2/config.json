@@ -1,0 +1,60 @@
+{
+  "target": {
+    "url": "http://localhost:4173/animbench-lab/bench.html",
+    "matrix": {
+      "technique": [
+        "raf",
+        "css-transition"
+      ],
+      "scene": [
+        "grid"
+      ],
+      "complexity": [
+        "2000"
+      ],
+      "window": [
+        "20000"
+      ],
+      "seed": [
+        "42"
+      ],
+      "mode": [
+        "bench"
+      ]
+    }
+  },
+  "timing": {
+    "readyTimeoutMs": 30000,
+    "runTimeoutMs": 300000,
+    "cooldownMs": 15000,
+    "traceFrames": true
+  },
+  "batch": {
+    "repetitions": 2,
+    "warmupRuns": 1,
+    "shuffle": true,
+    "seed": 2026120602,
+    "expectedRefreshRateHz": 60,
+    "minFramesInWindow": 100,
+    "requirePowerSource": "battery",
+    "minBatteryPercent": 80
+  },
+  "browser": {
+    "headless": false,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "requireHardwareAcceleration": true,
+    "target": "desktop"
+  },
+  "output": {
+    "ndjsonPath": "runs.ndjson",
+    "csvPath": "summary.csv"
+  },
+  "labels": {
+    "block": "battery-2",
+    "plan": "docs/final-measurement-plan.md (fixed 9. 10. 2026)",
+    "deviation": "D15"
+  }
+}

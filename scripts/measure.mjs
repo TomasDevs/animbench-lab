@@ -22,7 +22,7 @@ const PORT = 4173
 const PAGE = `http://localhost:${PORT}/animbench-lab/bench.html`
 const PAUSE_MS = 15_000
 
-/** Plan order. The battery block runs only when named: it needs a full charge. */
+/** Plan order. Battery blocks (battery, battery-2…) run only when named: they need a full charge. */
 const ORDER = [
   'main-frames',
   'main-cpu',
@@ -34,7 +34,7 @@ const ORDER = [
   'scroll-driven',
   'react-motion',
 ]
-const EXPLICIT_ONLY = ['battery']
+const explicitOnly = (block) => block.startsWith('battery')
 
 const WINDOWS = process.platform === 'win32'
 const ROOT = resolve(import.meta.dirname, '..')
@@ -60,7 +60,7 @@ function chooseBlocks(dataDir, named) {
   if (named.length > 0) return named
   const present = new Set(readdirSync(dataDir).filter((d) => existsSync(join(dataDir, d, 'config.json'))))
   const ordered = ORDER.filter((b) => present.has(b))
-  const extra = [...present].filter((b) => !ORDER.includes(b) && !EXPLICIT_ONLY.includes(b)).sort()
+  const extra = [...present].filter((b) => !ORDER.includes(b) && !explicitOnly(b)).sort()
   return [...ordered, ...extra].filter((b) => !hasResults(join(dataDir, b)))
 }
 
