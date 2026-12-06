@@ -581,4 +581,16 @@ Srovnání `battery-lpm` s `battery` (+ `battery-2`) stejnými testy jako v D5:
 Mannův–Whitneyho test s Holmovou korekcí přes šest technik,
 Hodgesův–Lehmannův posun s 95% intervalem a test rovnocennosti s mezí 0,02.
 
+Výsledek (6. 12. 2026, předběžný, analýza ho zopakuje). Blok `battery` po
+doplnění z `battery-2`: všech šest technik se od napájení ze sítě liší nejvýš
+o 0,005 v podílu obnovovací frekvence; pět je rovnocenných v mezi 0,02,
+css-transition těsně ne (posun −0,005 [−0,020; +0,013], rozdíl nevýznamný).
+Blok `battery-lpm` (start při 79 %, konec 57 %, Režim nízké spotřeby zapnutý ve
+všech 66 bězích): sonda klesla u všech technik (raf 0,92, waapi 0,91, gsap 0,89,
+motion 0,83, css-keyframes 0,79, css-transition 0,40). Na displeji si ale
+techniky běžící na kompozitoru udržely plnou frekvenci (css-keyframes i waapi
+0,998), kdežto techniky řízené hlavním vláknem klesly spolu se sondou (raf 0,92,
+gsap 0,89, motion 0,83) a css-transition na 0,79 s přibližně 248 zahozenými
+snímky za běh.
+
 Bloky začínající na `battery` spouští `pnpm measure` jen jmenovitě.
