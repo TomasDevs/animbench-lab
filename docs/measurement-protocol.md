@@ -41,9 +41,10 @@ Nástroj funkci __benchStart zavolá jednou, vrácený příslib zahodí a sledu
 výhradně __benchDone. Stránka proto nesmí nastavit __benchDone dřív, než je
 __benchResult úplný.
 
-Časové limity nástroje: 30 s na dobu od načtení do __benchReady, 120 s na dobu
-od __benchStart do __benchDone. Běh při čtyřech tisících prvcích trvá 26 s, což
-se do limitu vejde.
+Časové limity nástroje: 30 s na dobu od načtení do __benchReady, 300 s na dobu
+od __benchStart do __benchDone (readyTimeoutMs a runTimeoutMs v konfiguracích
+bloků). Nejdelší běh závěrečného měření, 2000 prvků s oknem 20 s, trvá 28 s
+a do limitu se vejde s rezervou.
 
 Pole frameIntervalMs a refreshRateHz si musí odpovídat. Nástroj z prvního
 odvozuje snímkový rozpočet a z druhého podíl dosažené a dosažitelné frekvence,
@@ -382,12 +383,16 @@ výsledků.
 
 ## Skriptovaný posun stránky
 
-Scéna parallax vyžaduje posun stránky. Ten se syntetizuje protokolem
-vývojářských nástrojů jako plynulý pohyb, nikoli nastavením vlastnosti
-scrollTop. Ta sice událost posunu vyvolá, hodnota však skočí naráz, takže vznikne
-jeden velký přírůstek místo plynulého pohybu a obejde se cesta přes kompozitor.
+Scéna parallax vyžaduje posun. Posouvá se posuvník scény, nikoli stránka,
+a řídí ho adaptér scroll-driven: v každém snímku z requestAnimationFrame nastaví
+scrollTop podle uplynulého času, takže projde celý rozsah rovnoměrně za dobu
+zadanou ve specifikaci. Přírůstek připadá na každý snímek zvlášť, posun je tedy
+plynulý, ne jeden skok. Protokolem vývojářských nástrojů se posun nesyntetizuje
+(viz oddíl o scroll-driven animacích).
 
-Rychlost posunu je pevná a shodná pro všechny techniky.
+Důsledek pro výklad výsledků: posun vychází z hlavního vlákna. Měření proto
+nepokrývá posun vyvolaný uživatelem (kolečko, dotyk), který prohlížeč může
+obsloužit přímo v kompozitoru.
 
 ## React Motion
 
