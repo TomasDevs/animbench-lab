@@ -34,15 +34,15 @@
     "traceFrames": true
   },
   "batch": {
-    "repetitions": 10,
+    "repetitions": 5,
     "warmupRuns": 1,
     "shuffle": true,
-    "seed": 2026120603,
+    "seed": 2026120702,
     "expectedRefreshRateHz": 57.31,
     "minFramesInWindow": 100,
     "requirePowerSource": "battery",
     "minBatteryPercent": 5,
-    "requireLowPowerMode": true
+    "requireLowPowerMode": false
   },
   "browser": {
     "headless": false,
@@ -58,9 +58,9 @@
     "csvPath": "summary.csv"
   },
   "labels": {
-    "block": "battery-lpm",
+    "block": "battery-b",
     "device": "windows-asus",
     "plan": "docs/final-measurement-plan.md (fixed 9. 10. 2026)",
-    "deviation": "D16"
+    "deviation": "D16, D19"
   }
 }

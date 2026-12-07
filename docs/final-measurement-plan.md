@@ -674,3 +674,31 @@ ověření ekvivalence (O4) se proto neopakuje.
 Konfigurace v `data/final-windows-asus/` mají `expectedRefreshRateHz: 57.31`.
 Srovnání mezi zařízeními se vede v podílu dosažené a dosažitelné frekvence,
 takže odlišná frekvence displeje srovnání nebrání; uvádí se v popisu zařízení.
+
+**D19, 7. 12. 2026: bloky na baterii u Asusu ve dvou polovinách.** Kontrolní
+běhy na baterii ukázaly, že baterie Asusu (42 Wh, osm let stará) klesá pod
+zátěží zhruba o 2 procentní body za minutu (59 % → 54 % za dva a půl minuty
+kontrolních běhů), takže vydrží asi 45 až 50 minut. Blok o 66 bězích trvá
+přes hodinu a do jednoho nabití se nevejde.
+
+Bloky `battery` a `battery-lpm` se proto u Asusu předem dělí na poloviny
+`battery-a`, `battery-b`, `battery-lpm-a` a `battery-lpm-b`. Každá polovina
+měří všech šest technik po 5 platných bězích a jednom rozehřívacím (36 běhů,
+asi 35 minut), s vlastním seedem pořadí. Mezi polovinami se notebook dobije na
+100 %. Do analýzy vstupuje u každé techniky všech 10 platných běhů z obou
+polovin. Na rozdíl od Macu (D15), kde se zbytek doměřoval dodatečně, je
+rozdělení stanovené před měřením.
+
+Kontrolní běhy zároveň ukázaly, že Windows na baterii přepíná režim napájení
+na Nejlepší energetickou účinnost (`best-power-efficiency`); raf při 500
+prvcích v něm dosáhl 49 až 51 fps místo 57,3. Podle D16 se pro bloky na
+baterii nastavuje Nejlepší výkon i pro napájení z baterie, aby se blok od
+sítě lišil jen zdrojem napájení. Nástroj režim zapisuje ke každému běhu
+a analýza ověří, že byl ve všech bězích `best-performance`.
+
+Stav Spořiče energie animbench 0.2.1 na Windows 11 25H2 nečte: WinRT
+`EnergySaverStatus` vrací `Off` i při zapnutém spořiči. Bloky
+`battery-lpm-a` a `battery-lpm-b` (`requireLowPowerMode: true`) se měří až
+s opravenou verzí nástroje; do té doby se stav spořiče u ostatních bloků
+hlídá ručně.
+

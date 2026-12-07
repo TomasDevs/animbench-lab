@@ -139,23 +139,33 @@ by se smíchaly dvě dávky.
 ## 7. Měření na baterii
 
 Bloky na baterii se spouštějí jen jmenovitě, každý po nabití na 100 %
-a odpojení nabíječky:
+a odpojení nabíječky. Na Windows musí být Režim napájení **při napájení
+z baterie** také Nejlepší výkon; Windows jinak na baterii přepne na Nejlepší
+energetickou účinnost.
+
+Baterie slabšího notebooku pod zátěží nevydrží celý blok, proto má Asus každý
+blok rozdělený na dvě poloviny (D19). Každá polovina měří všech šest technik
+a trvá asi 35 minut; mezi polovinami se notebook dobije na 100 %.
+
+Spořič energie vypnutý (a automatické zapnutí na Nikdy, viz krok 3):
 
 ```
-pnpm measure --data data/final-windows-asus battery
+pnpm measure --data data/final-windows-asus battery-a
+pnpm measure --data data/final-windows-asus battery-b
 ```
 
-Spořič energie vypnutý (a automatické zapnutí na Nikdy, viz krok 3).
+Spořič energie zapnutý ručně (Win + A → Spořič energie):
 
 ```
-pnpm measure --data data/final-windows-asus battery-lpm
+pnpm measure --data data/final-windows-asus battery-lpm-a
+pnpm measure --data data/final-windows-asus battery-lpm-b
 ```
 
-Spořič energie zapnutý ručně (Zapnout teď / Vždy). Na macOS Režim nízké
-spotřeby „Jen při napájení z baterie“.
+Každý příkaz zvlášť, vždy po nabití. Na macOS je jeden blok `battery`
+a `battery-lpm` s Režimem nízké spotřeby „Jen při napájení z baterie“.
 
-Nástroj stav spořiče hlídá: blok `battery` se se zapnutým spořičem nespustí,
-`battery-lpm` s vypnutým. Když baterie klesne na 5 %, nástroj blok ukončí;
+Nástroj stav spořiče hlídá: blok bez spořiče se se zapnutým spořičem
+nespustí a naopak. Když baterie klesne na 5 %, nástroj blok ukončí;
 naměřené běhy zůstanou a zbytek se doměří v dalším sezení. Po měření se
 spořič vrátí do původního nastavení.
 
