@@ -106,8 +106,9 @@ uloží zprávu o baterii (původní a současná kapacita) do aktuální složk
 Každé zařízení má vlastní složku s konfiguracemi, aby se data nemíchala:
 `data/final` pro měřicí Mac, `data/final-<zařízení>` pro ostatní. V každé
 konfiguraci je `batch.expectedRefreshRateHz`, který musí odpovídat frekvenci
-z kontrolního běhu. Připravené složky počítají s 60 Hz; jiná frekvence se
-v konfiguracích změní před měřením.
+z kontrolního běhu (sonda ji zapisuje do `baseline.refreshRateHz`). Displej
+nemusí běžet na 60 Hz: Asus má 57,31 Hz a jeho konfigurace s tím počítají.
+U nového zařízení se hodnota v konfiguracích změní před měřením.
 
 ## 6. Měření na síti
 

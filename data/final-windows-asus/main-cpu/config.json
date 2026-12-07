@@ -47,7 +47,7 @@
     "warmupRuns": 1,
     "shuffle": true,
     "seed": 2026101002,
-    "expectedRefreshRateHz": 60,
+    "expectedRefreshRateHz": 57.31,
     "minFramesInWindow": 100,
     "requirePowerSource": "ac",
     "requireLowPowerMode": false

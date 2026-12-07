@@ -152,6 +152,29 @@ function writeCheckConfig() {
   return dir
 }
 
+/**
+ * The page is always measured in a 1280 x 720 viewport, so the resolution of
+ * the display only matters if the browser window does not fit on it. The page
+ * cannot see the real screen (Playwright emulates it), but the tool records the
+ * host display. Windows reports physical pixels, so scaling must be 100 %.
+ */
+const WINDOW_NEEDS = { width: 1280, height: 720 + 110 }
+
+export function screenFit(dir) {
+  const file = join(dir, 'runs.ndjson')
+  if (!existsSync(file)) return null
+  const first = JSON.parse(readFileSync(file, 'utf8').split('\n')[0])
+  const resolution = first.environment?.host?.display?.resolution
+  const match = /^(\d+)x(\d+)$/.exec(resolution ?? '')
+  if (!match) return 'display: resolution not reported; make sure a 1280 x 720 page plus the browser bar fits on screen'
+  const [width, height] = [Number(match[1]), Number(match[2])]
+  const scaling = WINDOWS ? ' at 100 % scaling' : ''
+  if (width < WINDOW_NEEDS.width || height < WINDOW_NEEDS.height) {
+    return `WARNING: display ${resolution} is too small for the measured window (needs about ${WINDOW_NEEDS.width} x ${WINDOW_NEEDS.height}${scaling})`
+  }
+  return `display: ${resolution}, the measured window fits${scaling}`
+}
+
 /** One line per block: run counts and whether every run shares its conditions. */
 function summarise(dir) {
   const file = join(dir, 'runs.ndjson')
@@ -211,6 +234,8 @@ async function main() {
       const dir = writeCheckConfig()
       const code = await batch(join(dir, 'config.json'), join(dir, 'batch.log'))
       results.push(`check: exit ${code}, ${summarise(dir)}; read the Power and Display lines above`)
+      const fit = screenFit(dir)
+      if (fit) results.push(fit)
     }
     for (const [index, block] of blocks.entries()) {
       if (index > 0) await new Promise((r) => setTimeout(r, PAUSE_MS))

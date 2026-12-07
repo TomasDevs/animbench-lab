@@ -597,11 +597,11 @@ gsap 0,89, motion 0,83) a css-transition na 0,80 s 240 zahozenými snímky za b�
 Bloky začínající na `battery` spouští `pnpm measure` jen jmenovitě.
 
 **D16, 6. 12. 2026: druhé zařízení, Windows, animbench 0.2.1.** Druhým
-notebookem je ASUS VivoBook S14 S410UA (koupen 1/2019): Intel Core i5-8250U
-(4 jádra, 8 vláken, 1,6 až 3,4 GHz), integrovaná grafika Intel UHD 620, 16 GB
-DDR4 (rozšířeno z 8 GB), vestavěný displej 14" 1920 × 1080 TN 60 Hz,
-Windows 11, baterie 42 Wh. Měří se stejným plánem jako Mac, konfigurace jsou
-v `data/final-windows-asus/`.
+notebookem je ASUS VivoBook 14 X411UA (koupen 1/2019): Intel Core i5-8250U
+(4 jádra, 8 vláken, 1,6 až 3,4 GHz), integrovaná grafika Intel UHD 620, 24 GB
+DDR4 2400 MHz (rozšířeno), vestavěný displej 14" 1920 × 1080, 57,31 Hz
+(viz D18), Windows 11 Home 25H2, baterie 42 Wh.
+Měří se stejným plánem jako Mac, konfigurace jsou v `data/final-windows-asus/`.
 
 Odchylky od měření na Macu:
 
@@ -650,3 +650,27 @@ css-transition proti motion: rozdíl přestane být významný). Ostatní závě
 jsou na klidovém vytížení grafické karty nezávislé.
 
 Pro další zařízení platí obě analýzy stejně; hranice 0,2 se nemění.
+
+**D18, 7. 12. 2026: obnovovací frekvence mimo běžné hodnoty.** Vestavěný
+displej Asusu běží na 57,31 Hz a jinou frekvenci nenabízí (Windows: Režim
+aktivního signálu 1920 × 1080, 57,31 Hz). Sonda dosud přichytávala naměřenou
+frekvenci k nejbližší běžné hodnotě s tolerancí 10 %, takže by 57,14 Hz
+přichytila k 60 Hz. Každá technika by pak na Asusu vyšla nejvýš 0,955 místo
+1,00 a snímkový rozpočet by byl o 4,5 % kratší než skutečný.
+
+Oprava v sondě (`src/probe/baseline.ts`): tolerance přichycení se zužuje na
+2 %, což pokryje zaokrouhlení časových značek na 0,1 ms i při 240 Hz.
+Frekvence dál od běžné hodnoty se nepřichytí a spočte se z průměru
+pravidelných intervalů klidové smyčky (intervaly do 10 % od mediánu), protože
+medián zaokrouhlených značek leží jen na 17,4 nebo 17,5 ms. Na vzorcích
+z kontrolního běhu Asusu vychází 57,30 Hz. Pole `measuredRefreshHz` zůstává
+mediánové jako dosud.
+
+Dopad na Mac: žádný. Ve všech 1496 klidových měřeních bloků v `data/final` se
+naměřená frekvence lišila od 60 Hz nejvýš o 0,4 %, nová pravidla tedy dávají
+stejný výsledek jako stará. Změna se netýká adaptérů ani předpisu animace,
+ověření ekvivalence (O4) se proto neopakuje.
+
+Konfigurace v `data/final-windows-asus/` mají `expectedRefreshRateHz: 57.31`.
+Srovnání mezi zařízeními se vede v podílu dosažené a dosažitelné frekvence,
+takže odlišná frekvence displeje srovnání nebrání; uvádí se v popisu zařízení.

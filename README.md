@@ -95,6 +95,7 @@ aggregation happens outside the browser.
 ```
 pnpm install
 npx animbench@0.2.1 install-browser
+npx animbench@0.2.1 check-gpu
 pnpm measure --check
 pnpm measure --data data/final-<device>
 ```

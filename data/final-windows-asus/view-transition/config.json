@@ -36,7 +36,7 @@
     "warmupRuns": 1,
     "shuffle": true,
     "seed": 2026101004,
-    "expectedRefreshRateHz": 60,
+    "expectedRefreshRateHz": 57.31,
     "requirePowerSource": "ac",
     "requireLowPowerMode": false
   },

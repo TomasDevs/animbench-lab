@@ -152,8 +152,9 @@ The page exposes:
   window.__benchError   { message, stack? } instead of a result on failure
 
 The baseline is measured before the run. frameIntervalMs and refreshRateHz are
-both derived from the snapped refresh rate so they cannot disagree; the raw rate
-is kept as measuredRefreshHz. The tool groups results by URL parameters, not by
+both derived from one refresh rate so they cannot disagree: snapped to a known
+rate within 2 %, otherwise the precise idle rate (a 57.31 Hz panel stays
+57.31, D18); the raw median rate is kept as measuredRefreshHz. The tool groups results by URL parameters, not by
 meta; meta repeats them as a cross-check.
 
 meta carries steadyStateFromMs and steadyStateToMs, in the same clock as the
