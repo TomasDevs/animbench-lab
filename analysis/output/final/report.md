@@ -221,7 +221,9 @@ Kruskal–Wallis per scene and complexity:
 | grid | 2000 | gpu_process_cpu_ratio | 35.3646 | 0.0000 | 0.5994 |
 | grid | 2000 | gpu_busy_ratio | 50.8903 | 0.0000 | 0.8625 |
 
-D8 sensitivity: idle GPU fence 0.000 (Q3 + 1.5 IQR), 69 of 360 runs above it and left out. Pairwise conclusions that changed: 25.
+Idle GPU readings: 360, of which 291 are exactly 0; Q1 0.000, Q3 0.000, max 0.570.
+
+D8 sensitivity (pre-registered): idle GPU fence 0.000 (Q3 + 1.5 IQR), 69 of 360 runs above it and left out. Pairwise conclusions that changed: 25. The fence collapses to 0 because most readings are 0, so the rule drops every run with any idle load; see D17.
 
 | scene | complexity | metric | pair | before | after |
 |---|---|---|---|---|---|
@@ -250,6 +252,12 @@ D8 sensitivity: idle GPU fence 0.000 (Q3 + 1.5 IQR), 69 of 360 runs above it and
 | grid | 500 | gpu_process_cpu_ratio | css-keyframes – waapi | yes | no |
 | grid | 500 | gpu_process_cpu_ratio | css-transition – motion | yes | no |
 | grid | 500 | gpu_busy_ratio | css-keyframes – motion | yes | no |
+
+D17 sensitivity (fixed threshold, set after the data): idle GPU above 0.20, 5 of 360 runs left out. Pairwise conclusions that changed: 1.
+
+| scene | complexity | metric | pair | before | after |
+|---|---|---|---|---|---|
+| composite | 500 | renderer_cpu_ratio | css-transition – motion | yes | no |
 
 ## left-top against raf (D9)
 

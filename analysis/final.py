@@ -1,7 +1,7 @@
 """Analysis of the final measurement of one device, block by block.
 
 Follows docs/final-measurement-plan.md: the plan's evaluation chapter, the
-equivalence margin and deviations D1 to D16. Each block folder of the data
+equivalence margin and deviations D1 to D17. Each block folder of the data
 directory is analysed on its own, and the blocks that are compared against
 each other (battery against mains, React Motion against Motion, left/top
 against raf, the trace overhead check) are paired here explicitly.
@@ -38,6 +38,8 @@ CPU_METRICS = ("main_thread_busy_ratio", "renderer_cpu_ratio", "gpu_process_cpu_
 MAIN_TECHNIQUES = ("raf", "css-transition", "css-keyframes", "waapi", "gsap", "motion")
 SWEEP_THRESHOLD = 0.9
 TRACE_OVERHEAD_LIMIT = 0.02
+# D17: idle GPU threshold of the supplementary VO1 sensitivity analysis, set after the data.
+D17_IDLE_THRESHOLD = 0.2
 
 
 @dataclass
@@ -309,20 +311,14 @@ def cpu_section(runs: list[Run], omnibus: list[dict], pairwise: list[dict], out:
     medians = median_table(runs, metrics)
 
     # D8: repeat the tests without runs whose idle GPU reading lies above the
-    # upper Tukey fence of the block.
+    # upper Tukey fence of the block. With most idle readings at exactly 0 the
+    # fence collapses to 0, so D17 adds a fixed threshold chosen after the data.
     idle = np.array([r.gpu_idle_ratio for r in runs if np.isfinite(r.gpu_idle_ratio)])
     q1, q3 = np.percentile(idle, [25, 75]) if idle.size else (np.nan, np.nan)
     fence = q3 + 1.5 * (q3 - q1)
-    kept = [r for r in runs if not (np.isfinite(r.gpu_idle_ratio) and r.gpu_idle_ratio > fence)]
-    omnibus_s, pairwise_s = compare(kept, CPU_METRICS)
-    write_csv(out / "d8_kruskal_wallis.csv", omnibus_s)
-    write_csv(out / "d8_mann_whitney_holm.csv", pairwise_s)
-    key = lambda p: (p["scene"], p["complexity"], p["metric"], p["a"], p["b"])
-    before = {key(p): p["significant"] for p in pairwise}
-    changed = [{"scene": p["scene"], "complexity": p["complexity"], "metric": p["metric"],
-                "pair": f"{p['a']} – {p['b']}", "before": before.get(key(p)), "after": p["significant"]}
-               for p in pairwise_s if before.get(key(p)) != p["significant"]]
-    write_csv(out / "d8_changed.csv", changed)
+    left_d8, changed_d8 = idle_sensitivity(runs, pairwise, fence, "d8", out)
+    left_d17, changed_d17 = idle_sensitivity(runs, pairwise, D17_IDLE_THRESHOLD, "d17", out)
+    zeros = int(np.sum(idle == 0))
     kw = [o for o in omnibus if o["metric"] in CPU_METRICS]
     return "\n\n".join([
         "## main-cpu (VO1)\n\nMedians per combination, shares of wall time over the "
@@ -330,10 +326,34 @@ def cpu_section(runs: list[Run], omnibus: list[dict], pairwise: list[dict], out:
         table(medians, ["scene", "complexity", "technique", "n"] + list(metrics)),
         "Kruskal–Wallis per scene and complexity:",
         table(kw, ["scene", "complexity", "metric", "H", "p", "epsilon_squared"], 4),
-        f"D8 sensitivity: idle GPU fence {fence:.3f} (Q3 + 1.5 IQR), {len(runs) - len(kept)} of "
-        f"{len(runs)} runs above it and left out. Pairwise conclusions that changed: {len(changed)}.",
-        table(changed, ["scene", "complexity", "metric", "pair", "before", "after"]) if changed else "",
+        f"Idle GPU readings: {idle.size}, of which {zeros} are exactly 0; Q1 {q1:.3f}, Q3 {q3:.3f}, "
+        f"max {idle.max() if idle.size else float('nan'):.3f}.",
+        f"D8 sensitivity (pre-registered): idle GPU fence {fence:.3f} (Q3 + 1.5 IQR), {left_d8} of "
+        f"{len(runs)} runs above it and left out. Pairwise conclusions that changed: {len(changed_d8)}. "
+        "The fence collapses to 0 because most readings are 0, so the rule drops every run with "
+        "any idle load; see D17.",
+        table(changed_d8, ["scene", "complexity", "metric", "pair", "before", "after"]) if changed_d8 else "",
+        f"D17 sensitivity (fixed threshold, set after the data): idle GPU above "
+        f"{D17_IDLE_THRESHOLD:.2f}, {left_d17} of {len(runs)} runs left out. "
+        f"Pairwise conclusions that changed: {len(changed_d17)}.",
+        table(changed_d17, ["scene", "complexity", "metric", "pair", "before", "after"]) if changed_d17 else "",
     ])
+
+
+def idle_sensitivity(runs: list[Run], pairwise: list[dict], threshold: float, prefix: str,
+                     out: Path) -> tuple[int, list[dict]]:
+    """Repeats the CPU tests without runs whose idle GPU reading exceeds the threshold."""
+    kept = [r for r in runs if not (np.isfinite(r.gpu_idle_ratio) and r.gpu_idle_ratio > threshold)]
+    omnibus_s, pairwise_s = compare(kept, CPU_METRICS)
+    write_csv(out / f"{prefix}_kruskal_wallis.csv", omnibus_s)
+    write_csv(out / f"{prefix}_mann_whitney_holm.csv", pairwise_s)
+    key = lambda p: (p["scene"], p["complexity"], p["metric"], p["a"], p["b"])
+    before = {key(p): p["significant"] for p in pairwise}
+    changed = [{"scene": p["scene"], "complexity": p["complexity"], "metric": p["metric"],
+                "pair": f"{p['a']} – {p['b']}", "before": before.get(key(p)), "after": p["significant"]}
+               for p in pairwise_s if before.get(key(p)) != p["significant"]]
+    write_csv(out / f"{prefix}_changed.csv", changed)
+    return len(runs) - len(kept), changed
 
 
 def against(runs_x: list[Run], runs_y: list[Run], metrics: tuple[str, ...], scene: str,

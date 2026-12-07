@@ -1,0 +1,2 @@
+scene,complexity,metric,pair,before,after
+composite,500,renderer_cpu_ratio,css-transition – motion,True,False

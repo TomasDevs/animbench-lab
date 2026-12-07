@@ -630,3 +630,23 @@ Odchylky od měření na Macu:
   napájení na tomto zařízení skutečně čte.
 
 Měří autor sám podle docs/measuring-a-device.md.
+
+**D17, 7. 12. 2026: doplňková citlivostní analýza VO1 s pevnou hranicí.**
+Pravidlo z D8 (vyřadit běhy, jejichž klidové vytížení grafické karty leží nad
+horní Tukeyho hranicí) se na datech z Macu ukázalo jako degenerované. Z 360
+klidových hodnot bloku `main-cpu` je 291 přesně 0, horní kvartil i mezikvartilové
+rozpětí jsou proto 0 a hranice vychází 0. Pravidlo tak vyřadí všech 69 běhů
+s jakoukoli nenulovou klidovou hodnotou, přestože 64 z nich leží mezi 0,01
+a 0,05 a jen 5 kolem 0,5 (0,50 až 0,57). Po vyřazení se změní 25 závěrů
+o dvojicích, zčásti jen ztrátou síly testu.
+
+Pravidlo z D8 se vyhodnocuje a uvádí tak, jak bylo předem stanoveno, včetně
+popisu, proč selhalo. Navíc se uvádí doplňková citlivostní analýza s pevnou
+hranicí 0,2, **stanovená až po pohledu na data**. Hranice leží v mezeře
+rozdělení: jakákoli hodnota mezi 0,05 a 0,5 vyřadí stejných 5 běhů, volba
+konkrétního čísla tedy výsledek neovlivňuje. Výsledek: vyřazeno 5 z 360 běhů,
+změní se jediný závěr (composite, 500 prvků, CPU vykreslovacího procesu,
+css-transition proti motion: rozdíl přestane být významný). Ostatní závěry VO1
+jsou na klidovém vytížení grafické karty nezávislé.
+
+Pro další zařízení platí obě analýzy stejně; hranice 0,2 se nemění.
