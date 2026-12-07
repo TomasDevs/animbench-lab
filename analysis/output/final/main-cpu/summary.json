@@ -1,13 +1,13 @@
 {
  "dataset": "main-cpu",
  "devices": [
-  "unknown"
+  "Apple M3, 16 GB, macOS 15.6.1"
  ],
  "displays": [
-  "unknown"
+  "Color LCD 1710x1112 60 Hz"
  ],
  "browsers": [
-  "151.0.7922.34"
+  "Chromium 151.0.7922.34"
  ],
  "firstDay": "2026-12-05",
  "lastDay": "2026-12-05",

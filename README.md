@@ -45,7 +45,7 @@ layout.
 
 - `index.html` — landing page with links to demo runs
 - `techniques.html` — what each technique is and how to recognise it in DevTools
-- `results.html` — results of the latest analysis (currently the pilot)
+- `results.html` — results of the final measurement on the measuring Mac
 - `validate.html` — trajectory equivalence against the reference
 - `bench.html` — measurement page, driven by URL parameters
 - `react.html` — the same scene through `motion/react`, to isolate framework

@@ -2,16 +2,18 @@ import '../style.css'
 import './results.css'
 import { applyTheme, readTheme, themeToggle } from '../theme.ts'
 import { applyLang, carry, decimal, langToggle, readLang, techniqueName, toggleClass, type Lang } from '../i18n.ts'
-// The dataset is chosen here, in one place. Switching to the final measurement
-// means pointing this import at analysis/output/final/summary.json.
-import summary from '../../analysis/output/pilot/summary.json'
+// The dataset is chosen here, in one place: the main matrix of the final
+// measurement on the measuring Mac.
+import summary from '../../analysis/output/final/main-frames/summary.json'
 
 /**
  * Results page. Never measured: it reads the summary the analysis script writes
  * and draws it.
  *
  * The data tell one story: one technique falls away at high load while the
- * rest stay on the display ceiling. The charts therefore use emphasis rather
+ * rest stay on the display ceiling. Smoothness is judged from the frames that
+ * reached the display (D10); the main thread's own frame rate follows as a
+ * supplement, because there the same technique falls much further. The charts therefore use emphasis rather
  * than six categorical hues: CSS transitions in the accent, the other five in a
  * recessive gray. Every value is also in the table, so nothing depends on
  * hover or on telling colors apart.
@@ -34,7 +36,16 @@ type Combination = {
   differsFrom: number
   equivalentTo: number
   compared: number
+  movedRefreshRatio: number
+  movedRefreshRatioMin: number
+  movedRefreshRatioMax: number
+  droppedFrames: number
+  movedDiffersFrom: number
+  movedEquivalentTo: number
+  movedCompared: number
 }
+
+type Metric = 'movedRefreshRatio' | 'refreshRatio'
 
 type Summary = {
   dataset: string
@@ -73,8 +84,10 @@ const STRINGS = {
     pilotStrong: 'Pilot data. ',
     pilot: 'A verification run used to tune the method, not the thesis results. It has no CPU sampling and a 10 s window at every complexity. Frames are counted on the main thread: where the compositor runs the animation, the display can still receive every frame (deviation D10 in the measurement plan).',
     validRuns: (n: number) => `${n} valid runs`,
-    ratioTitle: 'Achieved share of the achievable frame rate',
-    ratioLead: 'Median of ten runs, measured in the steady-state window. 1.00 means every frame met the display’s budget.',
+    ratioTitle: 'Frames that reached the display',
+    ratioLead: 'Share of the display’s refresh rate in which the picture moved, from the compositor trace. Median of ten runs in the steady-state window; 1.00 means a new picture on every refresh.',
+    probeTitle: 'Frames of the main thread',
+    probeLead: 'The same share counted on the page’s main thread. Where the compositor runs the animation, the display can stay smooth while the main thread falls behind.',
     ratioAria: (scene: string) => `Refresh ratio by complexity on the ${scene} scene`,
     others: 'Other techniques',
     elements: (n: number) => `${n} elements`,
@@ -85,9 +98,9 @@ const STRINGS = {
     bucketTip: (bucket: string) => `${bucket} × frame budget`,
     ofFrames: (technique: string) => `of frames, ${technique}`,
     tableTitle: 'All values',
-    tableLead: 'Pairwise Mann–Whitney tests with Holm correction against the other techniques of the same scene and complexity.',
+    tableLead: 'Pairwise Mann–Whitney tests with Holm correction against the other techniques of the same scene and complexity, on the display share.',
     margin: (m: string) => ` Equivalent means the 90 % interval of the difference lies within ±${m}.`,
-    columns: ['Technique', 'Refresh ratio', 'Range', 'Over budget', '1st pct', 'Against the others'],
+    columns: ['Technique', 'Display', 'Range', 'Dropped frames', 'Main thread', 'Against the others'],
     differs: (n: number, of: number) => `differs from ${n} of ${of}`,
     equivalent: (n: number, of: number) => `equivalent to ${n} of ${of}`,
     undecided: 'undecided',
@@ -101,8 +114,10 @@ const STRINGS = {
     pilotStrong: 'Pilotní data. ',
     pilot: 'Ověřovací běh k odladění metody, ne výsledky práce. Nemá vzorkování CPU a při každé složitosti používá okno 10 s. Snímky se počítají v hlavním vlákně: kde animaci obstarává kompozitor, může displej dostávat všechny snímky (odchylka D10 v plánu měření).',
     validRuns: (n: number) => `${n} platných běhů`,
-    ratioTitle: 'Podíl dosažené a dosažitelné snímkové frekvence',
-    ratioLead: 'Medián deseti běhů v okně ustáleného stavu. Hodnota 1,00 znamená, že každý snímek stihl rozpočet displeje.',
+    ratioTitle: 'Snímky, které dorazily na displej',
+    ratioLead: 'Podíl obnovovací frekvence displeje, ve kterém se obraz pohnul, podle záznamu kompozitoru. Medián deseti běhů v okně ustáleného stavu; 1,00 znamená nový obraz při každém obnovení.',
+    probeTitle: 'Snímky hlavního vlákna',
+    probeLead: 'Týž podíl počítaný v hlavním vlákně stránky. Kde animaci obstarává kompozitor, může displej zůstat plynulý, i když hlavní vlákno nestíhá.',
     ratioAria: (scene: string) => `Podíl frekvence podle složitosti ve scéně ${scene}`,
     others: 'Ostatní techniky',
     elements: (n: number) => `${n} prvků`,
@@ -113,9 +128,9 @@ const STRINGS = {
     bucketTip: (bucket: string) => `${bucket} × snímkový rozpočet`,
     ofFrames: (technique: string) => `snímků, ${technique}`,
     tableTitle: 'Všechny hodnoty',
-    tableLead: 'Párové Mannovy–Whitneyho testy s Holmovou korekcí proti ostatním technikám téže scény a složitosti.',
+    tableLead: 'Párové Mannovy–Whitneyho testy s Holmovou korekcí proti ostatním technikám téže scény a složitosti, na podílu snímků na displeji.',
     margin: (m: string) => ` Shodná znamená, že 90% interval rozdílu leží v mezích ±${m}.`,
-    columns: ['Technika', 'Podíl frekvence', 'Rozpětí', 'Nad rozpočet', '1. percentil', 'Proti ostatním'],
+    columns: ['Technika', 'Displej', 'Rozpětí', 'Zahozené snímky', 'Hlavní vlákno', 'Proti ostatním'],
     differs: (n: number, of: number) => `liší se od ${n} z ${of}`,
     equivalent: (n: number, of: number) => `shodná s ${n} z ${of}`,
     undecided: 'nerozhodnuto',
@@ -193,7 +208,7 @@ const RATIO_W = 320
 const RATIO_H = 210
 const PAD = { top: 16, right: 74, bottom: 30, left: 38 }
 
-function ratioChart(scene: string): HTMLElement {
+function ratioChart(scene: string, metric: Metric): HTMLElement {
   const figure = el('figure', 'viz')
   const caption = el('figcaption', 'viz__title')
   caption.append(el('span', undefined, sceneName(scene)))
@@ -230,7 +245,7 @@ function ratioChart(scene: string): HTMLElement {
     const focus = technique === FOCUS
     const points = complexities.map((c, i) => {
       const combo = rows.find((r) => r.technique === technique && r.complexity === c)
-      return combo ? ([x(i), y(combo.refreshRatio)] as [number, number]) : null
+      return combo ? ([x(i), y(combo[metric])] as [number, number]) : null
     }).filter((p): p is [number, number] => p !== null)
     root.append(svg('polyline', {
       points: points.map((p) => p.join(',')).join(' '),
@@ -246,14 +261,17 @@ function ratioChart(scene: string): HTMLElement {
   const lastFocus = rows.find((r) => r.technique === FOCUS && r.complexity === last)
   const others = rows.filter((r) => r.technique !== FOCUS && r.complexity === last)
   const endX = x(complexities.length - 1) + 9
+  // When both labels would sit on one line, the group goes above and the focus below.
+  const focusY = lastFocus ? y(lastFocus[metric]) : 0
+  const apart = !lastFocus || Math.abs(focusY - y(1)) >= 12
   if (lastFocus) {
-    const t = svg('text', { x: endX, y: y(lastFocus.refreshRatio), class: 'viz-label', 'dominant-baseline': 'middle' })
-    t.textContent = ratio(lastFocus.refreshRatio)
+    const t = svg('text', { x: endX, y: apart ? focusY : y(1) + 7, class: 'viz-label', 'dominant-baseline': 'middle' })
+    t.textContent = ratio(lastFocus[metric])
     root.append(t)
   }
   if (others.length) {
-    const low = Math.min(...others.map((o) => o.refreshRatio))
-    const t = svg('text', { x: endX, y: y(1), class: 'viz-label viz-label--muted', 'dominant-baseline': 'middle' })
+    const low = Math.min(...others.map((o) => o[metric]))
+    const t = svg('text', { x: endX, y: apart ? y(1) : y(1) - 7, class: 'viz-label viz-label--muted', 'dominant-baseline': 'middle' })
     t.textContent = `≥ ${ratio(low)}`
     root.append(t)
   }
@@ -272,9 +290,9 @@ function ratioChart(scene: string): HTMLElement {
       crosshair.setAttribute('x1', String(x(i)))
       crosshair.setAttribute('x2', String(x(i)))
       crosshair.setAttribute('visibility', 'visible')
-      const list = rows.filter((r) => r.complexity === c).sort((a, b) => a.refreshRatio - b.refreshRatio)
+      const list = rows.filter((r) => r.complexity === c).sort((a, b) => a[metric] - b[metric])
       showTooltip(band, `${sceneName(scene)}, ${t.elements(c)}`,
-        list.map((r) => [ratio(r.refreshRatio), label(r.technique), r.technique === FOCUS]))
+        list.map((r) => [ratio(r[metric]), label(r.technique), r.technique === FOCUS]))
     }
     const hide = (): void => {
       crosshair.setAttribute('visibility', 'hidden')
@@ -363,10 +381,10 @@ function bucketChart(scene: string, technique: string, complexity: number): HTML
 // Table ------------------------------------------------------------------------
 
 function verdict(c: Combination): string {
-  if (c.compared === 0) return '–'
+  if (c.movedCompared === 0) return '–'
   const parts = []
-  if (c.differsFrom) parts.push(t.differs(c.differsFrom, c.compared))
-  if (c.equivalentTo) parts.push(t.equivalent(c.equivalentTo, c.compared))
+  if (c.movedDiffersFrom) parts.push(t.differs(c.movedDiffersFrom, c.movedCompared))
+  if (c.movedEquivalentTo) parts.push(t.equivalent(c.movedEquivalentTo, c.movedCompared))
   return parts.length ? parts.join(', ') : t.undecided
 }
 
@@ -394,14 +412,16 @@ function resultsTable(): HTMLElement {
       group.append(cell)
       body.append(group)
 
-      for (const c of combos(scene, complexity).sort((a, b) => a.refreshRatio - b.refreshRatio)) {
+      const sorted = combos(scene, complexity)
+        .sort((a, b) => a.movedRefreshRatio - b.movedRefreshRatio || a.refreshRatio - b.refreshRatio)
+      for (const c of sorted) {
         const row = el('tr', c.technique === FOCUS ? 'is-focus' : undefined)
         row.append(
           el('td', undefined, label(c.technique)),
+          el('td', 'num', ratio(c.movedRefreshRatio)),
+          el('td', 'num muted', `${ratio(c.movedRefreshRatioMin)}–${ratio(c.movedRefreshRatioMax)}`),
+          el('td', 'num', decimal(c.droppedFrames, 0)),
           el('td', 'num', ratio(c.refreshRatio)),
-          el('td', 'num muted', `${ratio(c.refreshRatioMin)}–${ratio(c.refreshRatioMax)}`),
-          el('td', 'num', percent(c.overBudget, 1)),
-          el('td', 'num', `${decimal(c.p1Fps, 1)} fps`),
           el('td', 'muted', verdict(c)),
         )
         body.append(row)
@@ -468,9 +488,19 @@ function render(): void {
     legend(),
   )
   const pair = el('div', 'viz-row')
-  for (const scene of SCENES) pair.append(ratioChart(scene))
+  for (const scene of SCENES) pair.append(ratioChart(scene, 'movedRefreshRatio'))
   s1.append(pair)
   page.append(s1)
+
+  const sProbe = el('section', 'block')
+  sProbe.append(
+    el('h2', undefined, t.probeTitle),
+    el('p', 'muted block__lead', t.probeLead),
+  )
+  const probePair = el('div', 'viz-row')
+  for (const scene of SCENES) probePair.append(ratioChart(scene, 'refreshRatio'))
+  sProbe.append(probePair)
+  page.append(sProbe)
 
   const top = Math.max(...data.combinations.map((c) => c.complexity))
   const s2 = el('section', 'block')

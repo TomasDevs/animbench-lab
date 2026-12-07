@@ -357,9 +357,18 @@ def load_runs(data_dir: Path) -> tuple[list[Run], list[dict]]:
 def remember_environment(record: dict) -> None:
     """Collects the facts the results page shows about where the data came from."""
     env, labels = record.get("environment", {}), record.get("labels", {})
-    DATASET.setdefault("devices", set()).add(labels.get("device", "unknown"))
-    DATASET.setdefault("displays", set()).add(labels.get("display", "unknown"))
-    DATASET.setdefault("browsers", set()).add(env.get("browser", "unknown"))
+    host = env.get("host")
+    if host:
+        # Final runs describe the machine themselves; the pilot only had labels.
+        display = host.get("display") or {}
+        device = f"{host.get('cpu', 'unknown')}, {host.get('memoryGb', '?')} GB, {host.get('osVersion', '')}".rstrip(", ")
+        screen = f"{display.get('name', 'unknown')} {display.get('resolution', '')} {display.get('refreshHz', '?')} Hz"
+    else:
+        device, screen = labels.get("device", "unknown"), labels.get("display", "unknown")
+    DATASET.setdefault("devices", set()).add(device)
+    DATASET.setdefault("displays", set()).add(screen)
+    browser = env.get("browser", "unknown")
+    DATASET.setdefault("browsers", set()).add(f"Chromium {browser}" if host else browser)
     day = record.get("recordedAt", "")[:10]
     if day:
         DATASET["first_day"] = min(DATASET.get("first_day", day), day)
@@ -545,7 +554,8 @@ def normality(runs: list[Run]) -> list[dict]:
     return rows
 
 
-def summary(data_dir: Path, runs: list[Run], omnibus: list[dict], pairwise: list[dict]) -> dict:
+def summary(data_dir: Path, runs: list[Run], omnibus: list[dict], pairwise: list[dict],
+            dataset: str | None = None) -> dict:
     """Everything the results page needs, in one file it can import."""
     combos = []
     for row in describe(runs):
@@ -570,14 +580,21 @@ def summary(data_dir: Path, runs: list[Run], omnibus: list[dict], pairwise: list
             "compared": len(pairs),
         })
         if "moved_refresh_ratio_median" in row:
+            moved_pairs = [p for p in pairwise
+                           if (p["scene"], p["complexity"], p["metric"]) == (key[0], key[1], "moved_refresh_ratio")
+                           and key[2] in (p["a"], p["b"])]
             combos[-1].update({
                 "movedRefreshRatio": row["moved_refresh_ratio_median"],
                 "movedRefreshRatioMin": row["moved_refresh_ratio_min"],
                 "movedRefreshRatioMax": row["moved_refresh_ratio_max"],
                 "runMovedRefreshRatios": [r.moved_refresh_ratio for r in group],
+                "droppedFrames": float(np.median([r.dropped_frames for r in group])),
+                "movedDiffersFrom": sum(p["significant"] for p in moved_pairs),
+                "movedEquivalentTo": sum(p["equivalent"] for p in moved_pairs),
+                "movedCompared": len(moved_pairs),
             })
     return {
-        "dataset": data_dir.name,
+        "dataset": dataset or data_dir.name,
         "devices": sorted(DATASET.get("devices", [])),
         "displays": sorted(DATASET.get("displays", [])),
         "browsers": sorted(DATASET.get("browsers", [])),

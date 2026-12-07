@@ -260,7 +260,8 @@ def standard_outputs(out: Path, runs: list[Run], excluded: list[dict], metrics: 
     write_csv(out / "excluded.csv", excluded)
     DATASET["cpuSampling"] = sampling
     (out / "summary.json").write_text(
-        json.dumps(summary(Path(name), runs, omnibus, pairwise), indent=1), encoding="utf-8")
+        json.dumps(summary(Path(name), runs, omnibus, pairwise,
+                           "final" if name == "main-frames" else None), indent=1), encoding="utf-8")
     return omnibus, pairwise
 
 

@@ -1,13 +1,13 @@
 {
- "dataset": "main-frames",
+ "dataset": "final",
  "devices": [
-  "unknown"
+  "Apple M3, 16 GB, macOS 15.6.1"
  ],
  "displays": [
-  "unknown"
+  "Color LCD 1710x1112 60 Hz"
  ],
  "browsers": [
-  "151.0.7922.34"
+  "Chromium 151.0.7922.34"
  ],
  "firstDay": "2026-12-05",
  "lastDay": "2026-12-05",
@@ -63,7 +63,11 @@
     1.0000052420975964,
     1.0000042404186489,
     1.0000053422656014
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -113,7 +117,11 @@
     1.0000034390769355,
     1.0000043405864532,
     1.0000058431059282
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -163,7 +171,11 @@
     1.0000020367320281,
     0.9998303793603497,
     1.0000030384065608
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -213,7 +225,11 @@
     1.0000047412578716,
     1.0000080468093249,
     1.0000045409221223
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -263,7 +279,11 @@
     1.0000038397476316,
     1.0000042404186489,
     0.9998747402328764
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -313,7 +333,11 @@
     1.0001991047433214,
     1.0000385991526082,
     1.0002023113723637
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -363,7 +387,11 @@
     1.0000046705806134,
     1.000004770664961,
     0.9999466250341933
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -413,7 +441,11 @@
     1.0000050709181247,
     1.0000051710025522,
     1.000005571340464
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -463,7 +495,11 @@
     1.000005571340464,
     1.0000051710025524,
     1.0000052710870004
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -513,7 +549,11 @@
     1.000005371171468,
     1.0000043202855537,
     1.000005571340464
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -563,7 +603,11 @@
     1.0000046205384467,
     1.000005471255956,
     1.0000050208759181
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -613,7 +657,11 @@
     1.0000052710870002,
     1.0000055212982077,
     1.000005471255956
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -663,7 +711,11 @@
     1.0000035696541103,
     0.9999487766022861,
     1.0000042702434226
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 4,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -713,7 +765,11 @@
     0.986658821436288,
     0.9799683297588258,
     0.9858128755876105
-   ]
+   ],
+   "droppedFrames": 28.0,
+   "movedDiffersFrom": 5,
+   "movedEquivalentTo": 0,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -763,7 +819,11 @@
     1.0000033194438795,
     1.0000033694859156,
     1.000003219359822
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 4,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -813,7 +873,11 @@
     1.0000035696541103,
     1.0000032694018481,
     1.0000037197803087
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 4,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -863,7 +927,11 @@
     1.000003169317801,
     1.0001016617101997,
     1.0000033694859156
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 4,
+   "movedCompared": 5
   },
   {
    "scene": "composite",
@@ -913,7 +981,11 @@
     1.0000036196961715,
     1.0000376494574617,
     1.0000031192757848
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 4,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -963,7 +1035,11 @@
     1.000006844788086,
     1.0000032387417082,
     1.0000067446197802
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1013,7 +1089,11 @@
     0.9999128957347253,
     1.0000048414257765,
     1.0000053422656012
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1063,7 +1143,11 @@
     1.0000044407542779,
     1.0000045409221223,
     1.000203614071285
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1113,7 +1197,11 @@
     1.0000053422656012,
     1.0000052420975964,
     1.000005542601672
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1163,7 +1251,11 @@
     1.0000061436103647,
     1.000005843105928,
     1.0000046410899872
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1213,7 +1305,11 @@
     1.0000051419296112,
     1.0000059432740533,
     1.0000092488334533
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1263,7 +1359,11 @@
     1.0000054212137095,
     1.0000046705806134,
     1.0000050208759181
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1313,7 +1413,11 @@
     1.0000053211292317,
     1.0000054212137097,
     1.000005571340464
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1363,7 +1467,11 @@
     1.000004620538447,
     1.0000051209603358,
     1.0000049708337166
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1413,7 +1521,11 @@
     1.000005571340464,
     1.0000056213827258,
     1.0000349970546092
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1463,7 +1575,11 @@
     1.0000051710025526,
     1.0000050208759181,
     1.0000052210447739
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1513,7 +1629,11 @@
     1.000005471255956,
     1.0000056213827258,
     1.0000049708337166
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1563,7 +1683,11 @@
     0.9999860052000271,
     1.0000032694018481,
     1.0000899497082374
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1613,7 +1737,11 @@
     0.9975017751528246,
     0.9941650020658115,
     1.0000032694018481
-   ]
+   ],
+   "droppedFrames": 4.0,
+   "movedDiffersFrom": 4,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1663,7 +1791,11 @@
     1.000003169317801,
     1.0000036196961715,
     1.0000031192757848
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 0,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1713,7 +1845,11 @@
     1.000006171847933,
     1.0001034635810029,
     1.0000036196961715
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1763,7 +1899,11 @@
     1.0000030692337738,
     1.0000034695700029,
     1.0000039199486437
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   },
   {
    "scene": "grid",
@@ -1813,7 +1953,11 @@
     1.0000037698223851,
     0.9999897582366712,
     1.0000032694018484
-   ]
+   ],
+   "droppedFrames": 0.0,
+   "movedDiffersFrom": 1,
+   "movedEquivalentTo": 5,
+   "movedCompared": 5
   }
  ],
  "omnibus": [
