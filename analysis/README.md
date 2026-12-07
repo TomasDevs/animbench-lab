@@ -33,6 +33,13 @@ overhead). Everything is summarised in `output/final/report.md`. A single block
 folder can still be analysed on its own with the first form; a folder mixing
 runs with and without CPU sampling is refused.
 
+`.venv/bin/python figures.py final output/final` then draws the thesis figures
+from that output into `output/final/figures/` (display against main thread,
+VO1 renderer CPU, the VO5 sweep, low power mode, left/top against raf), writes
+`popisky.md` with their captions and `tabulky.md` with Czech tables ready for
+the thesis text. The final figures carry no timestamp, so a rerun on the same
+data leaves them unchanged.
+
 ## What it does
 
 Metrics are recomputed from the raw frame timestamps inside the steady-state

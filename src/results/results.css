@@ -45,6 +45,13 @@ body {
   font-weight: 550;
 }
 
+/* A lead that follows a chart or another lead needs air above it. */
+.viz + .block__lead,
+.viz-row + .block__lead,
+.block__lead + .block__lead {
+  margin-top: 0.625rem;
+}
+
 /* Charts ------------------------------------------------------------------ */
 
 .viz-legend {
@@ -178,6 +185,40 @@ body {
 
 .viz-dot--muted {
   fill: var(--viz-muted);
+}
+
+/* Battery level of the dumbbell: a ring, so the low power dot reads as the change. */
+.viz-ring {
+  fill: var(--surface);
+  stroke-width: 2;
+}
+
+.viz-ring--focus {
+  stroke: var(--viz-focus);
+}
+
+.viz-ring--muted {
+  stroke: var(--viz-muted);
+}
+
+.viz-key--ring,
+.viz-key--dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.viz-key--ring {
+  border: 2px solid var(--ink-muted);
+}
+
+.viz-key--dot {
+  background: var(--ink-muted);
+}
+
+/* Technique names beside horizontal bars read at body size, not tick size. */
+.viz-tick--name {
+  font-size: 10px;
 }
 
 .viz-bar--focus {

@@ -464,6 +464,32 @@ def per_technique(x_runs: list[Run], y_runs: list[Run], metrics: tuple[str, ...]
     return rows
 
 
+def power_page(mains: list[Run], battery: list[Run], lpm: list[Run],
+               vs_mains: list[dict], vs_battery: list[dict]) -> list[dict]:
+    """Per technique, the three power conditions and both comparisons, for the results page."""
+    def verdict(rows: list[dict], technique: str, metric: str) -> dict:
+        row = next(r for r in rows if r["technique"] == technique and r["metric"] == metric)
+        return {"shift": row["shift"], "ci95": [row["ci95_low"], row["ci95_high"]],
+                "different": bool(row["significant"]), "equivalent": bool(row["equivalent"])}
+
+    out = []
+    for technique in MAIN_TECHNIQUES:
+        entry = {"technique": technique}
+        for name, group in (("mains", mains), ("battery", battery), ("lowPower", lpm)):
+            entry[name] = {
+                "display": float(np.median(values(group, "moved_refresh_ratio", technique=technique))),
+                "probe": float(np.median(values(group, "refresh_ratio", technique=technique))),
+                "dropped": float(np.median(values(group, "dropped_frames", technique=technique))),
+                "runs": int(values(group, "refresh_ratio", technique=technique).size),
+            }
+        entry["batteryVsMains"] = {m: verdict(vs_mains, technique, k)
+                                   for m, k in (("display", "moved_refresh_ratio"), ("probe", "refresh_ratio"))}
+        entry["lowPowerVsBattery"] = {m: verdict(vs_battery, technique, k)
+                                      for m, k in (("display", "moved_refresh_ratio"), ("probe", "refresh_ratio"))}
+        out.append(entry)
+    return out
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -490,6 +516,7 @@ def main(data_dir: Path, out_dir: Path) -> None:
         sys.exit(1)
 
     runs = {name: [m.run for m in measured] for name, measured in loaded.items()}
+    page: dict = {}
     counts = [{"block": name, "combination": f"{r[0]} {r[1]} {r[2]}", "valid": r[3]}
               for name, block in runs.items()
               for r in [(s, c, t, sum(1 for x in block if (x.scene, x.complexity, x.technique) == (s, c, t)))
@@ -518,6 +545,12 @@ def main(data_dir: Path, out_dir: Path) -> None:
         out = out_dir / "main-cpu"
         omnibus, pairwise = standard_outputs(out, runs["main-cpu"], [], CPU_METRICS, "main-cpu", "1000")
         sections.append(cpu_section(runs["main-cpu"], omnibus, pairwise, out))
+        page["cpu"] = [{"scene": r["scene"], "complexity": r["complexity"], "technique": r["technique"],
+                        "runs": r["n"], "rendererCpu": r["renderer_cpu_ratio"],
+                        "mainThreadBusy": r["main_thread_busy_ratio"],
+                        "mainThreadLayout": r["main_thread_layout_ratio"], "gpuBusy": r["gpu_busy_ratio"]}
+                       for r in median_table(runs["main-cpu"], ("renderer_cpu_ratio", "main_thread_busy_ratio",
+                                                                "main_thread_layout_ratio", "gpu_busy_ratio"))]
 
     # D9: left and top against the reference loop.
     if "left-top" in runs and "main-frames" in runs:
@@ -597,6 +630,7 @@ def main(data_dir: Path, out_dir: Path) -> None:
             vs_battery = per_technique(lpm, battery, metrics)
             write_csv(out / "low_power_vs_battery.csv", vs_battery)
             lpm_levels = [m.battery_start for m in loaded["battery-lpm"]] + [m.battery_end for m in loaded["battery-lpm"]]
+            page["power"] = power_page(mains, battery, lpm, vs_mains, vs_battery)
             text += ("\n\n## low power mode against battery (D15)\n\nbattery-lpm "
                      f"(charge {min(lpm_levels)}–{max(lpm_levels)} %) minus the battery set above.\n\n"
                      + table(comparison_rows(vs_battery, "technique"),
@@ -622,6 +656,8 @@ def main(data_dir: Path, out_dir: Path) -> None:
                                   "within ±0.02": r["within_limit"]} for r in rows_d10],
                                 ["technique", "traced", "untraced", "shift", "ci95", "within ±0.02"], 4))
 
+    # The results page imports this one file next to main-frames/summary.json.
+    (out_dir / "page.json").write_text(json.dumps(page, indent=1), encoding="utf-8")
     (out_dir / "report.md").write_text("\n\n".join(s for s in sections if s) + "\n", encoding="utf-8")
     print(f"{len(runs)} blocks, {sum(len(v) for v in runs.values())} valid runs, uniformity passed")
     print(f"written to {out_dir}")

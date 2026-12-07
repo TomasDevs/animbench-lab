@@ -1,0 +1,732 @@
+{
+ "cpu": [
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.20675277761564953,
+   "mainThreadBusy": 0.11516971062060742,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.0845
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.20993019981888905,
+   "mainThreadBusy": 0.12512819655200622,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.083
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 0.22795977063172793,
+   "mainThreadBusy": 0.13161090692550692,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.081
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 0.22951192712538154,
+   "mainThreadBusy": 0.13897262656987483,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.0835
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.2217637089389838,
+   "mainThreadBusy": 0.12504976607794172,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.08149999999999999
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.2056032658317606,
+   "mainThreadBusy": 0.11194410755364062,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.084
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.2539717153426747,
+   "mainThreadBusy": 0.1522410779630054,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13361842105263158
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.3281727557455231,
+   "mainThreadBusy": 0.2032141000466947,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.1215
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 0.41351393176565676,
+   "mainThreadBusy": 0.23561988190034722,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13160526315789473
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 0.3551628971811746,
+   "mainThreadBusy": 0.21398976959258276,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.10552631578947369
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.32737007536056867,
+   "mainThreadBusy": 0.19243773302523431,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.1105
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.2470015861636184,
+   "mainThreadBusy": 0.14339851890703736,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.12975
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.9935660051872831,
+   "mainThreadBusy": 0.6104813600580541,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13624999999999998
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 1.5514424274669403,
+   "mainThreadBusy": 0.7807140319221899,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13385526315789475
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 1.2220001677743926,
+   "mainThreadBusy": 0.7000378847011246,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.14525
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 1.3119267105228456,
+   "mainThreadBusy": 0.7785870478406434,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.14425
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 1.170522335778545,
+   "mainThreadBusy": 0.645997813573516,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.145
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.8836160385484573,
+   "mainThreadBusy": 0.5191625932407518,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.135
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.20529081733351506,
+   "mainThreadBusy": 0.11612561197026192,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.109
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.21275621624603103,
+   "mainThreadBusy": 0.13041246223435463,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.1065
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 0.22643727560860316,
+   "mainThreadBusy": 0.12952735298865742,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.106
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 0.22931254414053562,
+   "mainThreadBusy": 0.13774328721815088,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.1065
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.22004915733540603,
+   "mainThreadBusy": 0.12324751827514072,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.109
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.20519622444573019,
+   "mainThreadBusy": 0.11420878316115925,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.111
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.24976257869158136,
+   "mainThreadBusy": 0.15303626123951886,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13926315789473687
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.316014640074173,
+   "mainThreadBusy": 0.19143743309999622,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13281578947368422
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 0.3812962944423224,
+   "mainThreadBusy": 0.2242543450206534,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.14443421052631578
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 0.3282228366664975,
+   "mainThreadBusy": 0.20311298253792176,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13025
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.3073693608189403,
+   "mainThreadBusy": 0.18481849391099137,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13563157894736844
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.25974119387941536,
+   "mainThreadBusy": 0.1459384932350682,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.14157894736842105
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.9363015084222648,
+   "mainThreadBusy": 0.593440839940911,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13449999999999998
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 1.5777291965252622,
+   "mainThreadBusy": 0.8736538202226145,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.14725
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 1.1004801940153852,
+   "mainThreadBusy": 0.6447520428343839,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.15775
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 1.1836791329942344,
+   "mainThreadBusy": 0.7168990288433694,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.16
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.9874410223862768,
+   "mainThreadBusy": 0.5711083656088555,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.153
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.8343582496994839,
+   "mainThreadBusy": 0.5117228026104896,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.13374999999999998
+  }
+ ],
+ "power": [
+  {
+   "technique": "raf",
+   "mains": {
+    "display": 1.0000034195279595,
+    "probe": 1.0000016680594963,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 1.0000032694018484,
+    "probe": 1.0000041701654352,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.9186526554797949,
+    "probe": 0.9186507704173287,
+    "dropped": 2.0,
+    "runs": 10
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": -1.1102230246251565e-16,
+     "ci95": [
+      -3.502943233257838e-07,
+      5.004206364844777e-07
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": 0.0,
+     "ci95": [
+      -5.004161794608386e-06,
+      5.004211878212317e-06
+     ],
+     "different": false,
+     "equivalent": true
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.08135141459659495,
+     "ci95": [
+      -0.08423585630967712,
+      -0.07423256529067557
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.08135089766720943,
+     "ci95": [
+      -0.08424200877735688,
+      -0.07423328029765375
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "css-transition",
+   "mains": {
+    "display": 0.9966670203792356,
+    "probe": 0.7809793580051371,
+    "dropped": 4.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 0.9979179669416636,
+    "probe": 0.775117641786089,
+    "dropped": 2.5,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.8002884831081372,
+    "probe": 0.3981695043405528,
+    "dropped": 240.0,
+    "runs": 10
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": 0.0008338062076488906,
+     "ci95": [
+      -0.0008344308355763275,
+      0.002501744000582451
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": -0.00520276096814748,
+     "ci95": [
+      -0.02021152758149891,
+      0.01247528911548823
+     ],
+     "different": false,
+     "equivalent": true
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.19721918985016879,
+     "ci95": [
+      -0.21517854413500603,
+      -0.19265986393177514
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.37905252580279813,
+     "ci95": [
+      -0.38778474419104636,
+      -0.3663104306130708
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "css-keyframes",
+   "mains": {
+    "display": 1.0000036947592732,
+    "probe": 1.0000016680594963,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 1.0000033444648975,
+    "probe": 1.000001668059496,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.9987540721854571,
+    "probe": 0.7918252293360545,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": -3.002523520923006e-07,
+     "ci95": [
+      -2.1517283034233614e-06,
+      3.002522621642356e-07
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": -2.220446049250313e-16,
+     "ci95": [
+      -8.007420204791948e-05,
+      1.0008273505834886e-05
+     ],
+     "different": false,
+     "equivalent": true
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.001239714440559203,
+     "ci95": [
+      -0.0025022931689097083,
+      1.4011789051249224e-06
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": -0.20785190330778403,
+     "ci95": [
+      -0.23686062958717946,
+      -0.1926608718279761
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "waapi",
+   "mains": {
+    "display": 1.0000034445489798,
+    "probe": 0.999999165978599,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 1.0000035446330822,
+    "probe": 1.0000016680594963,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.9987536471396995,
+    "probe": 0.9065990144068323,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": 1.2510513025532077e-07,
+     "ci95": [
+      -4.503785056009235e-07,
+      1.971616857365799e-05
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": 5.0042118784343614e-06,
+     "ci95": [
+      -2.220446049250313e-16,
+      2.5020558562238726e-05
+     ],
+     "different": false,
+     "equivalent": true
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.0012602314048759666,
+     "ci95": [
+      -0.0033348784572502232,
+      2.2018552097158306e-06
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": -0.09341516443278569,
+     "ci95": [
+      -0.1292702536714102,
+      -0.08339838797088839
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "gsap",
+   "mains": {
+    "display": 1.000003144296793,
+    "probe": 1.000001668059496,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 1.000002994170767,
+    "probe": 1.0000016680594963,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.8915807008558346,
+    "probe": 0.8915800316153883,
+    "dropped": 3.0,
+    "runs": 10
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": -1.5012602583297507e-07,
+     "ci95": [
+      -6.005038628575932e-07,
+      1.3511371395047433e-06
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": 0.0,
+     "ci95": [
+      0.0,
+      5.0042118784343614e-06
+     ],
+     "different": false,
+     "equivalent": true
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.10842227914507185,
+     "ci95": [
+      -0.11009024965912484,
+      -0.10258422070096251
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.10842386726249731,
+     "ci95": [
+      -0.11009192675884383,
+      -0.10258116817292451
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "motion",
+   "mains": {
+    "display": 1.0000035446330822,
+    "probe": 1.0000066722713745,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 1.0000032694018508,
+    "probe": 1.000001668059496,
+    "dropped": 0.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.8306959570728377,
+    "probe": 0.8306957076603618,
+    "dropped": 7.5,
+    "runs": 10
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": -3.002523971673554e-07,
+     "ci95": [
+      -2.852404053399482e-06,
+      5.00420660465295e-08
+     ],
+     "different": false,
+     "equivalent": true
+    },
+    "probe": {
+     "shift": -5.0042118784343614e-06,
+     "ci95": [
+      -1.0008373673264792e-05,
+      -2.220446049250313e-16
+     ],
+     "different": true,
+     "equivalent": true
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.16930731232901308,
+     "ci95": [
+      -0.17014139445645837,
+      -0.1644399086192524
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.16930388191913814,
+     "ci95": [
+      -0.17013791584096583,
+      -0.16443542794063037
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   }
+  }
+ ]
+}

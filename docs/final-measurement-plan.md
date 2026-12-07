@@ -591,8 +591,8 @@ všech 66 bězích): sonda klesla u všech technik (raf 0,92, waapi 0,91, gsap 0
 motion 0,83, css-keyframes 0,79, css-transition 0,40). Na displeji si ale
 techniky běžící na kompozitoru udržely plnou frekvenci (css-keyframes i waapi
 0,998), kdežto techniky řízené hlavním vláknem klesly spolu se sondou (raf 0,92,
-gsap 0,89, motion 0,83) a css-transition na 0,80 (medián) s přibližně 248
-zahozenými snímky za běh. Úplné výsledky v analysis/output/final/report.md.
+gsap 0,89, motion 0,83) a css-transition na 0,80 s 240 zahozenými snímky za běh
+(mediány). Úplné výsledky v analysis/output/final/report.md.
 
 Bloky začínající na `battery` spouští `pnpm measure` jen jmenovitě.
 

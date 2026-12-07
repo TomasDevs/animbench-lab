@@ -5,6 +5,9 @@ import { applyLang, carry, decimal, langToggle, readLang, techniqueName, toggleC
 // The dataset is chosen here, in one place: the main matrix of the final
 // measurement on the measuring Mac.
 import summary from '../../analysis/output/final/main-frames/summary.json'
+// Hardware load (main-cpu) and the power conditions (battery, battery-lpm) of
+// the same measurement, written next to it by analysis/final.py.
+import pageData from '../../analysis/output/final/page.json'
 
 /**
  * Results page. Never measured: it reads the summary the analysis script writes
@@ -47,6 +50,30 @@ type Combination = {
 
 type Metric = 'movedRefreshRatio' | 'refreshRatio'
 
+type CpuRow = {
+  scene: string
+  complexity: number
+  technique: string
+  runs: number
+  rendererCpu: number
+  mainThreadBusy: number
+  mainThreadLayout: number
+  gpuBusy: number
+}
+
+type PowerLevel = { display: number; probe: number; dropped: number; runs: number }
+type Verdict = { shift: number; ci95: number[]; different: boolean; equivalent: boolean }
+type PowerRow = {
+  technique: string
+  mains: PowerLevel
+  battery: PowerLevel
+  lowPower: PowerLevel
+  batteryVsMains: { display: Verdict; probe: Verdict }
+  lowPowerVsBattery: { display: Verdict; probe: Verdict }
+}
+
+type PageData = { cpu: CpuRow[]; power: PowerRow[] }
+
 type Summary = {
   dataset: string
   devices: string[]
@@ -61,6 +88,7 @@ type Summary = {
 
 // Typed against the shape analyze.py writes; a mismatch fails the type check.
 const data: Summary = summary
+const extra: PageData = pageData
 
 const FOCUS = 'css-transition'
 const REFERENCE = 'raf'
@@ -107,6 +135,25 @@ const STRINGS = {
     footer: 'Computed from the raw frame timestamps by analysis/analyze.py. The method and its reasoning are in docs/measurement-protocol.md and docs/final-measurement-plan.md.',
     techniques: 'What each technique is: Techniques',
     theme: { light: 'Switch to light theme', dark: 'Switch to dark theme' },
+    cpuTitle: 'Hardware load',
+    cpuLead: (n: number) => `CPU time of the page’s renderer process at ${n} elements, in cores: 1.00 means one core busy for the whole steady-state window. Measured in a separate batch with sampling once a second, median of ten runs.`,
+    cpuLayout: 'Layout took no main-thread time for any technique: every one of them animates only transform and opacity.',
+    cpuAria: (scene: string, n: number) => `Renderer CPU by technique on the ${scene} scene at ${n} elements`,
+    cores: (v: string) => `${v} cores`,
+    cpuTableLead: 'Every complexity. Main thread is the share of the window the page’s main thread was busy; GPU is the system-wide share of time the graphics processor was busy.',
+    cpuColumns: ['Technique', 'Renderer CPU', 'Main thread', 'GPU'],
+    powerTitle: 'On battery and in low power mode',
+    powerLead: (n: number) => `Grid, ${n} elements. The same block on mains, on battery, and on battery with macOS Low Power Mode on, which slows the processor down.`,
+    powerBattery: 'On battery every technique was equivalent to mains, on the display and on the main thread.',
+    powerBatteryMixed: 'On battery most techniques were equivalent to mains; the table lists the comparison.',
+    powerLowLead: 'Frames that reached the display, on battery (ring) and in low power mode (dot). Techniques the compositor runs keep the display at full rate; techniques computed on the main thread lose frames with it.',
+    powerAria: 'Display share on battery and in low power mode by technique',
+    onBattery: 'On battery',
+    lowPower: 'Low power mode',
+    powerColumns: ['Technique', 'Mains', 'Battery', 'Low power', 'Dropped frames', 'Main thread, low power', 'Low power against battery'],
+    shiftDiffers: (s: string) => `${s}, differs`,
+    shiftEquivalent: (s: string) => `${s}, equivalent`,
+    shiftUndecided: (s: string) => `${s}, undecided`,
   },
   cs: {
     title: 'animbench-lab výsledky',
@@ -137,6 +184,25 @@ const STRINGS = {
     footer: 'Spočteno ze surových časových značek snímků skriptem analysis/analyze.py. Metoda a její zdůvodnění jsou v docs/measurement-protocol.md a docs/final-measurement-plan.md.',
     techniques: 'Co je která technika: Techniky',
     theme: { light: 'Přepnout na světlý motiv', dark: 'Přepnout na tmavý motiv' },
+    cpuTitle: 'Vytížení hardwaru',
+    cpuLead: (n: number) => `Čas procesoru, který při ${n} prvcích spotřeboval vykreslovací proces stránky, v jádrech: 1,00 znamená jedno jádro vytížené po celé okno ustáleného stavu. Měřeno v samostatné dávce se vzorkováním jednou za sekundu, medián deseti běhů.`,
+    cpuLayout: 'Výpočet rozvržení (layout) nezabral u žádné techniky žádný čas hlavního vlákna: všechny animují jen transform a opacity.',
+    cpuAria: (scene: string, n: number) => `CPU vykreslovacího procesu podle techniky ve scéně ${scene} při ${n} prvcích`,
+    cores: (v: string) => `${v} jádra`,
+    cpuTableLead: 'Všechny složitosti. Hlavní vlákno je podíl okna, kdy bylo hlavní vlákno stránky zaneprázdněné; GPU je podíl času, kdy pracovala grafická karta, za celý systém.',
+    cpuColumns: ['Technika', 'CPU vykreslování', 'Hlavní vlákno', 'GPU'],
+    powerTitle: 'Na baterii a v úsporném režimu',
+    powerLead: (n: number) => `Grid, ${n} prvků. Tentýž blok při napájení ze sítě, z baterie a z baterie se zapnutým Režimem nízké spotřeby v macOS, který zpomaluje procesor.`,
+    powerBattery: 'Na baterii byly všechny techniky rovnocenné s napájením ze sítě, na displeji i v hlavním vlákně.',
+    powerBatteryMixed: 'Na baterii byla většina technik rovnocenná s napájením ze sítě; srovnání uvádí tabulka.',
+    powerLowLead: 'Snímky, které dorazily na displej, na baterii (kroužek) a v úsporném režimu (tečka). Techniky, které obstarává kompozitor, drží displej na plné frekvenci; techniky počítané v hlavním vlákně spolu s ním snímky ztrácejí.',
+    powerAria: 'Podíl snímků na displeji na baterii a v úsporném režimu podle techniky',
+    onBattery: 'Na baterii',
+    lowPower: 'Úsporný režim',
+    powerColumns: ['Technika', 'Síť', 'Baterie', 'Úsporný režim', 'Zahozené snímky', 'Hlavní vlákno, úsporný', 'Úsporný proti baterii'],
+    shiftDiffers: (s: string) => `${s}, liší se`,
+    shiftEquivalent: (s: string) => `${s}, shodná`,
+    shiftUndecided: (s: string) => `${s}, nerozhodnuto`,
   },
 } satisfies Record<Lang, unknown>
 
@@ -433,6 +499,243 @@ function resultsTable(): HTMLElement {
   return wrap
 }
 
+// Chart 3: renderer CPU at the top complexity ----------------------------------
+
+const CPU_W = 320
+const CPU_ROW = 22
+const CPAD = { top: 6, right: 44, bottom: 22, left: 128 }
+
+function cpuChart(scene: string, complexity: number): HTMLElement {
+  const figure = el('figure', 'viz')
+  const caption = el('figcaption', 'viz__title')
+  caption.append(el('span', undefined, sceneName(scene)))
+  figure.append(caption)
+
+  const rows = extra.cpu
+    .filter((r) => r.scene === scene && r.complexity === complexity)
+    .sort((a, b) => b.rendererCpu - a.rendererCpu)
+  // One shared scale for both scenes, rounded up to the next half core.
+  const top = Math.ceil(Math.max(...extra.cpu.filter((r) => r.complexity === complexity).map((r) => r.rendererCpu)) * 2) / 2
+  const height = CPAD.top + rows.length * CPU_ROW + CPAD.bottom
+  const plotW = CPU_W - CPAD.left - CPAD.right
+  const x = (v: number): number => CPAD.left + (v / top) * plotW
+  const barH = 12
+
+  const root = svg('svg', { viewBox: `0 0 ${CPU_W} ${height}`, class: 'viz__svg', role: 'img' })
+  root.setAttribute('aria-label', t.cpuAria(scene, complexity))
+
+  const plotBottom = CPAD.top + rows.length * CPU_ROW
+  for (let tick = 0; tick <= top + 1e-9; tick += 0.5) {
+    root.append(svg('line', { x1: x(tick), x2: x(tick), y1: CPAD.top, y2: plotBottom, class: tick === 0 ? 'viz-axis' : 'viz-grid' }))
+    const text = svg('text', { x: x(tick), y: height - 8, class: 'viz-tick', 'text-anchor': 'middle' })
+    text.textContent = decimal(tick, 1)
+    root.append(text)
+  }
+
+  rows.forEach((r, i) => {
+    const focus = r.technique === FOCUS
+    const cy = CPAD.top + i * CPU_ROW + CPU_ROW / 2
+    const name = svg('text', { x: CPAD.left - 8, y: cy, class: focus ? 'viz-label' : 'viz-tick viz-tick--name', 'text-anchor': 'end', 'dominant-baseline': 'middle' })
+    name.textContent = label(r.technique)
+    root.append(name)
+    // Square at the baseline, rounded at the data end.
+    const end = x(r.rendererCpu)
+    const left = x(0)
+    const rad = Math.min(4, (end - left) / 2, barH / 2)
+    const y0 = cy - barH / 2
+    root.append(svg('path', {
+      d: `M${left},${y0} H${end - rad} Q${end},${y0} ${end},${y0 + rad} V${y0 + barH - rad} Q${end},${y0 + barH} ${end - rad},${y0 + barH} H${left} Z`,
+      class: focus ? 'viz-bar viz-bar--focus' : 'viz-bar viz-bar--muted',
+    }))
+    const value = svg('text', { x: end + 5, y: cy, class: focus ? 'viz-label' : 'viz-label viz-label--muted', 'dominant-baseline': 'middle' })
+    value.textContent = decimal(r.rendererCpu, 2)
+    root.append(value)
+
+    const hit = svg('rect', { x: 0, y: cy - CPU_ROW / 2, width: CPU_W, height: CPU_ROW, class: 'viz-hit', tabindex: 0 })
+    hit.setAttribute('aria-label', `${label(r.technique)}: ${t.cores(decimal(r.rendererCpu, 2))}`)
+    const show = (): void => showTooltip(hit, `${label(r.technique)}, ${sceneName(scene)}`, [
+      [decimal(r.rendererCpu, 2), t.cpuColumns[1] ?? '', focus],
+      [percent(r.mainThreadBusy), t.cpuColumns[2] ?? '', false],
+      [percent(r.gpuBusy), t.cpuColumns[3] ?? '', false],
+    ])
+    hit.addEventListener('pointerenter', show)
+    hit.addEventListener('pointerleave', hideTooltip)
+    hit.addEventListener('focus', show)
+    hit.addEventListener('blur', hideTooltip)
+    root.append(hit)
+  })
+
+  figure.append(root)
+  return figure
+}
+
+function groupRow(text: string, span: number): HTMLTableRowElement {
+  const group = el('tr', 'results-table__group')
+  const cell = el('th', undefined, text)
+  cell.colSpan = span
+  cell.scope = 'colgroup'
+  group.append(cell)
+  return group
+}
+
+function headRow(columns: string[], numeric: (i: number) => boolean): HTMLTableSectionElement {
+  const head = el('thead')
+  const row = el('tr')
+  columns.forEach((h, i) => row.append(el('th', numeric(i) ? 'num' : undefined, h)))
+  head.append(row)
+  return head
+}
+
+function cpuTable(): HTMLElement {
+  const wrap = el('div', 'table-wrap')
+  const table = el('table', 'results-table')
+  table.append(headRow(t.cpuColumns, (i) => i > 0))
+  const body = el('tbody')
+  const scenes = [...new Set(extra.cpu.map((c) => c.scene))].sort((a, b) => SCENE_ORDER.indexOf(a) - SCENE_ORDER.indexOf(b))
+  for (const scene of scenes) {
+    const complexities = [...new Set(extra.cpu.filter((c) => c.scene === scene).map((c) => c.complexity))].sort((a, b) => a - b)
+    for (const complexity of complexities) {
+      body.append(groupRow(`${sceneName(scene)} · ${t.elements(complexity)}`, t.cpuColumns.length))
+      const rows = extra.cpu.filter((c) => c.scene === scene && c.complexity === complexity)
+        .sort((a, b) => b.rendererCpu - a.rendererCpu)
+      for (const r of rows) {
+        const row = el('tr', r.technique === FOCUS ? 'is-focus' : undefined)
+        row.append(
+          el('td', undefined, label(r.technique)),
+          el('td', 'num', decimal(r.rendererCpu, 2)),
+          el('td', 'num', percent(r.mainThreadBusy)),
+          el('td', 'num', percent(r.gpuBusy)),
+        )
+        body.append(row)
+      }
+    }
+  }
+  table.append(body)
+  wrap.append(table)
+  return wrap
+}
+
+// Chart 4: battery against low power mode -------------------------------------
+//
+// The accent stays on CSS transitions, as everywhere on the page: a reader who
+// has learned that blue means CSS transitions keeps reading it that way. The
+// compositor story needs no colour of its own: the two techniques the
+// compositor runs are the rows whose ring and dot coincide at 1.00, while every
+// main-thread technique draws a visible gap.
+
+const POWER_W = 760
+const POWER_ROW = 26
+const PPAD = { top: 8, right: 52, bottom: 24, left: 150 }
+
+function powerChart(): HTMLElement {
+  const figure = el('figure', 'viz')
+  const rows = [...extra.power].sort((a, b) => b.lowPower.display - a.lowPower.display)
+  const low = Math.min(...rows.map((r) => r.lowPower.display))
+  // Dots, not bars, so the axis may start above zero; it still shows its own floor.
+  const floor = Math.min(0.75, Math.floor((low - 0.02) * 20) / 20)
+  const height = PPAD.top + rows.length * POWER_ROW + PPAD.bottom
+  const plotW = POWER_W - PPAD.left - PPAD.right
+  const x = (v: number): number => PPAD.left + ((v - floor) / (1 - floor)) * plotW
+
+  const root = svg('svg', { viewBox: `0 0 ${POWER_W} ${height}`, class: 'viz__svg', role: 'img' })
+  root.setAttribute('aria-label', t.powerAria)
+
+  const plotBottom = PPAD.top + rows.length * POWER_ROW
+  for (let tick = floor; tick <= 1 + 1e-9; tick += 0.05) {
+    root.append(svg('line', { x1: x(tick), x2: x(tick), y1: PPAD.top, y2: plotBottom, class: Math.abs(tick - floor) < 1e-9 ? 'viz-axis' : 'viz-grid' }))
+    const text = svg('text', { x: x(tick), y: height - 8, class: 'viz-tick', 'text-anchor': 'middle' })
+    text.textContent = decimal(tick, 2)
+    root.append(text)
+  }
+
+  rows.forEach((r, i) => {
+    const focus = r.technique === FOCUS
+    const cy = PPAD.top + i * POWER_ROW + POWER_ROW / 2
+    const name = svg('text', { x: PPAD.left - 10, y: cy, class: focus ? 'viz-label' : 'viz-tick viz-tick--name', 'text-anchor': 'end', 'dominant-baseline': 'middle' })
+    name.textContent = label(r.technique)
+    root.append(name)
+    const from = x(r.battery.display)
+    const to = x(r.lowPower.display)
+    root.append(svg('line', { x1: from, x2: to, y1: cy, y2: cy, class: focus ? 'viz-line viz-line--focus' : 'viz-line viz-line--muted' }))
+    root.append(svg('circle', { cx: from, cy, r: 4.5, class: focus ? 'viz-ring viz-ring--focus' : 'viz-ring viz-ring--muted' }))
+    root.append(svg('circle', { cx: to, cy, r: 4, class: focus ? 'viz-dot viz-dot--focus' : 'viz-dot viz-dot--muted' }))
+    // The value of the low power dot, on the side away from the ring.
+    const value = svg('text', {
+      x: to - 9, y: cy, class: focus ? 'viz-label' : 'viz-label viz-label--muted',
+      'text-anchor': 'end', 'dominant-baseline': 'middle',
+    })
+    value.textContent = ratio(r.lowPower.display)
+    if (to > from - 4) {
+      // Ring and dot coincide: the label goes to the right of both.
+      value.setAttribute('x', String(Math.max(from, to) + 9))
+      value.setAttribute('text-anchor', 'start')
+    }
+    root.append(value)
+
+    const hit = svg('rect', { x: 0, y: cy - POWER_ROW / 2, width: POWER_W, height: POWER_ROW, class: 'viz-hit', tabindex: 0 })
+    hit.setAttribute('aria-label', `${label(r.technique)}: ${t.onBattery} ${ratio(r.battery.display)}, ${t.lowPower} ${ratio(r.lowPower.display)}`)
+    const show = (): void => showTooltip(hit, label(r.technique), [
+      [ratio(r.battery.display), t.onBattery, false],
+      [ratio(r.lowPower.display), t.lowPower, focus],
+      [decimal(r.lowPower.dropped, 0), t.powerColumns[4] ?? '', false],
+    ])
+    hit.addEventListener('pointerenter', show)
+    hit.addEventListener('pointerleave', hideTooltip)
+    hit.addEventListener('focus', show)
+    hit.addEventListener('blur', hideTooltip)
+    root.append(hit)
+  })
+
+  figure.append(root)
+  return figure
+}
+
+function shiftText(v: Verdict): string {
+  const s = `${v.shift > 0 ? '+' : v.shift < 0 ? '−' : ''}${decimal(Math.abs(v.shift), 3)}`
+  if (v.different) return t.shiftDiffers(s)
+  if (v.equivalent) return t.shiftEquivalent(s)
+  return t.shiftUndecided(s)
+}
+
+function powerTable(): HTMLElement {
+  const wrap = el('div', 'table-wrap')
+  const table = el('table', 'results-table')
+  table.append(headRow(t.powerColumns, (i) => i > 0 && i < t.powerColumns.length - 1))
+  const body = el('tbody')
+  for (const r of [...extra.power].sort((a, b) => a.lowPower.display - b.lowPower.display)) {
+    const row = el('tr', r.technique === FOCUS ? 'is-focus' : undefined)
+    row.append(
+      el('td', undefined, label(r.technique)),
+      el('td', 'num', ratio(r.mains.display)),
+      el('td', 'num', ratio(r.battery.display)),
+      el('td', 'num', ratio(r.lowPower.display)),
+      el('td', 'num', decimal(r.lowPower.dropped, 0)),
+      el('td', 'num', ratio(r.lowPower.probe)),
+      el('td', 'muted', shiftText(r.lowPowerVsBattery.display)),
+    )
+    body.append(row)
+  }
+  table.append(body)
+  wrap.append(table)
+  return wrap
+}
+
+function powerLegend(): HTMLElement {
+  const list = el('div', 'viz-legend')
+  const item = (cls: string, text: string): HTMLElement => {
+    const span = el('span', 'viz-legend__item')
+    span.append(el('span', `viz-key ${cls}`), document.createTextNode(text))
+    return span
+  }
+  list.append(
+    item('viz-key--ring', t.onBattery),
+    item('viz-key--dot', t.lowPower),
+    item('viz-key--focus', label(FOCUS)),
+    item('viz-key--muted', t.others),
+  )
+  return list
+}
+
 // Page -------------------------------------------------------------------------
 
 function legend(): HTMLElement {
@@ -514,6 +817,32 @@ function render(): void {
   }
   s2.append(grid)
   page.append(s2)
+
+  if (extra.cpu.length) {
+    const cpuTop = Math.max(...extra.cpu.map((c) => c.complexity))
+    const s4 = el('section', 'block')
+    s4.append(el('h2', undefined, t.cpuTitle), el('p', 'muted block__lead', t.cpuLead(cpuTop)), legend())
+    const cpuPair = el('div', 'viz-row')
+    for (const scene of SCENES) cpuPair.append(cpuChart(scene, cpuTop))
+    s4.append(cpuPair)
+    if (extra.cpu.every((c) => c.mainThreadLayout === 0)) s4.append(el('p', 'muted block__lead', t.cpuLayout))
+    s4.append(el('p', 'muted block__lead', t.cpuTableLead), cpuTable())
+    page.append(s4)
+  }
+
+  if (extra.power.length) {
+    const s5 = el('section', 'block')
+    const allEquivalent = extra.power.every((r) => r.batteryVsMains.display.equivalent && r.batteryVsMains.probe.equivalent)
+    s5.append(
+      el('h2', undefined, t.powerTitle),
+      el('p', 'muted block__lead', `${t.powerLead(top)} ${allEquivalent ? t.powerBattery : t.powerBatteryMixed}`),
+      el('p', 'muted block__lead', t.powerLowLead),
+      powerLegend(),
+      powerChart(),
+      powerTable(),
+    )
+    page.append(s5)
+  }
 
   const s3 = el('section', 'block')
   const margin = data.equivalenceMargin === null ? '' : t.margin(decimal(data.equivalenceMargin, 2))
