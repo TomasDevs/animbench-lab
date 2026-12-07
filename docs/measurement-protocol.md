@@ -370,11 +370,11 @@ Dokument se negeneruje v grafickém programu, ale ze stejné specifikace, jakou
 dostávají ostatní adaptéry. Pohyb je tím shodný z podstaty, nikoli od oka; liší
 se pouze to, kdo jej vykresluje. Použit je vykreslovač SVG.
 
-Ověřeno, že trajektorie odpovídá specifikaci. Vzorky polohy během běhu sedí na
-předepsanou dráhu s konstantním zpožděním 114 ms, po jehož započtení klesne
-odchylka na 1,3 pixelu. Zpoždění je řádově vyšší než u technik v hlavní matici,
-kde se pohybovalo mezi jednou a dvaceti milisekundami, a je vlastností
-přehrávače.
+Ověřeno, že trajektorie odpovídá specifikaci. Poloha vrstvy, kterou přehrávač
+kreslí místo prvního prvku, sedí na předepsanou dráhu se zpožděním 17 až 17,5 ms
+(jeden snímek, stejně jako CSS techniky); po jeho započtení je odchylka nejvýše
+1,5 pixelu (pět opakování na grid a composite, 20 prvků, 7. 12. 2026, po opravě
+D14). Dřívější údaj 114 ms se nepotvrdil.
 
 Objem knihovny je 309 kB, tedy zhruba čtyřnásobek GSAP. U techniky, jejíž
 předností má být malý a na rozlišení nezávislý výstup, patří tento údaj do
