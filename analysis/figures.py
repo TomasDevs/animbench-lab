@@ -707,9 +707,51 @@ zpracování
 """
 
 
+def figure_devices(mac_dir: Path, other_dir: Path, folder: Path, complexity: int = 2000) -> None:
+    """Display and main-thread share per technique on the reference Mac and a second device."""
+    def med(out_dir: Path, metric: str) -> dict[tuple, float]:
+        rows = read_csv(out_dir / "main-frames" / "runs.csv")
+        rows = [r for r in rows if r["scene"] == "grid" and int(r["complexity"]) == complexity]
+        return medians(rows, ("technique",), metric)
+
+    fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.7), sharey=True)
+    other_display = med(other_dir, "moved_refresh_ratio")
+    # Order by the second device's display share, worst at the bottom.
+    techniques = sorted(ORDER, key=lambda t: other_display[(t,)])
+    ys = range(1, len(techniques) + 1)
+    for ax, (metric, title) in zip(axes, (("moved_refresh_ratio", "Snímky na displeji"),
+                                          ("refresh_ratio", "Snímky hlavního vlákna"))):
+        mac, other = med(mac_dir, metric), med(other_dir, metric)
+        for y, technique in zip(ys, techniques):
+            before, after = mac[(technique,)], other[(technique,)]
+            ax.plot([before, after], [y, y], color=GRID, linewidth=2.5, zorder=1, solid_capstyle="round")
+            ax.scatter([before], [y], s=28, color="white", edgecolors=INK_MUTED, linewidths=1.2, zorder=3,
+                       label="MacBook Air M3" if y == 1 and ax is axes[0] else None)
+            ax.scatter([after], [y], s=28, color=ACCENT, edgecolors="white", linewidths=0.8, zorder=4,
+                       label="ASUS VivoBook 14" if y == 1 and ax is axes[0] else None)
+            ax.annotate(comma(after, 2), (after, y), xytext=(-6, 0), textcoords="offset points",
+                        ha="right", va="center", fontsize=7.5, color=INK)
+        ax.set_yticks(list(ys), [LABELS[t] for t in techniques])
+        ax.set_xlim(0, 1.05)
+        ax.xaxis.set_major_formatter(decimal_comma(2))
+        ax.grid(axis="x")
+        ax.grid(axis="y", visible=False)
+        ax.set_title(title)
+        ax.set_xlabel("Podíl dosažené a dosažitelné frekvence")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower left", ncol=2, bbox_to_anchor=(0.2, 0.98))
+    fig.tight_layout()
+    save_stable(fig, folder, f"zarizeni-{complexity}")
+
+
 def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "final":
         final_main(Path(sys.argv[2]))
+        return
+    if len(sys.argv) == 4 and sys.argv[1] == "devices":
+        # figures.py devices output/final output/final-windows-asus: graph into the first folder's figures/
+        mac_dir, other_dir = Path(sys.argv[2]), Path(sys.argv[3])
+        figure_devices(mac_dir, other_dir, mac_dir / "figures")
+        print(f"written to {mac_dir / 'figures'}")
         return
     if len(sys.argv) != 2:
         sys.exit(__doc__)

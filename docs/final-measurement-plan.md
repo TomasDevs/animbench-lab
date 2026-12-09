@@ -702,3 +702,24 @@ Stav Spořiče energie animbench 0.2.1 na Windows 11 25H2 nečte: WinRT
 s opravenou verzí nástroje; do té doby se stav spořiče u ostatních bloků
 hlídá ručně.
 
+
+**D20, 9. 12. 2026: výsledky Asusu ze sítě, režie záznamu a Motion pro React.**
+Bloky napájené ze sítě proběhly 7. a 8. 12. 2026 s animbench 0.2.1: 1320 běhů,
+1160 platných; zahozeno 117 rozehřívacích, 34 pro chybu načtení stránky, 5 pro
+přetečení sondy a 4 pro odchylku klidové frekvence. Žádná kombinace nemá méně
+než 8 platných běhů. Analýza: `analysis/output/final-windows-asus/`.
+
+Režie záznamu (`d10-trace-overhead`) mez nesplnila. Posun se záznamem proti
+bez něj: raf +0,005 [−0,012; +0,075] (9 a 6 platných běhů), css-transition
++0,004 [−0,025; +0,037]. Mediány se shodují, interval je široký kvůli rozptylu
+při přetížení (podíl 0,19 a 0,37). Podle pravidla z D16 se techniky na Asusu
+porovnávají jen mezi sebou v blocích se záznamem a srovnání s Macem je popisné.
+
+Motion pro React dosáhl při 2000 prvcích na displeji 0,584 proti 0,375
+u vanilla Motion, v hlavním vlákně 0,298 proti 0,375, tedy hodnot Web Animations
+API. Kontrola v prohlížeči: `react.html` při 100 prvcích vytvoří 200 animací
+WAAPI (transform a opacity), vanilla adaptér žádnou, protože transformaci
+zapisuje sám kvůli pořadí funkcí. Srovnání `react-motion` proti `motion` proto
+neměří jen režii frameworku, ale i odlišný způsob předání animace prohlížeči;
+v textu práce se to uvádí jako omezení. Na Macu byly obě varianty na stropu
+a rozdíl se neprojevil.
