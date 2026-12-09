@@ -1,0 +1,364 @@
+{
+ "cpu": [
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.20190778475603982,
+   "mainThreadBusy": 0.10949942088183667,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.0811273475
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.24351716530559764,
+   "mainThreadBusy": 0.1389442822733039,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.082583097
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "gsap",
+   "runs": 9,
+   "rendererCpu": 0.25418869763587476,
+   "mainThreadBusy": 0.15360178446781728,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.08052222599999999
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 0.2648969195208165,
+   "mainThreadBusy": 0.16401495876993077,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.0807619855
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "raf",
+   "runs": 8,
+   "rendererCpu": 0.23055057631588588,
+   "mainThreadBusy": 0.14026469683321263,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.0808616035
+  },
+  {
+   "scene": "composite",
+   "complexity": 100,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.20286794964013705,
+   "mainThreadBusy": 0.108694173201444,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.08085809999999999
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.7533737606324836,
+   "mainThreadBusy": 0.4478170206704467,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.16125677340789474
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 1.0571645095428681,
+   "mainThreadBusy": 0.5805147287212067,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.15787396374999998
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 1.1406479205670528,
+   "mainThreadBusy": 0.7266095153513766,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.16307253744736844
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 1.151892230906269,
+   "mainThreadBusy": 0.7054739848434315,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.15747092824999998
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 1.0163232376897149,
+   "mainThreadBusy": 0.6126373080255181,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.15792149431578947
+  },
+  {
+   "scene": "composite",
+   "complexity": 500,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 0.7046550154431449,
+   "mainThreadBusy": 0.4282879918431167,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.1608414715
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 1.7188706317676106,
+   "mainThreadBusy": 0.7050285165462522,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.33744384799999994
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 1.6927985138334178,
+   "mainThreadBusy": 0.6785230943798148,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.214103339
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "gsap",
+   "runs": 8,
+   "rendererCpu": 1.7190564812275428,
+   "mainThreadBusy": 0.9872435993161461,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.2283590165
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 1.7189495439293938,
+   "mainThreadBusy": 0.9933524795018313,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.22574289725000002
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 1.7116213620888714,
+   "mainThreadBusy": 0.9891628827835768,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.22392163525000003
+  },
+  {
+   "scene": "composite",
+   "complexity": 2000,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 1.724445034155138,
+   "mainThreadBusy": 0.710305695721797,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.34104227625
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.19844468134259685,
+   "mainThreadBusy": 0.10604456177938783,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.09342011050000001
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.23201861058280582,
+   "mainThreadBusy": 0.13507587452196337,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.093202331
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 0.22603841399689584,
+   "mainThreadBusy": 0.14130913349570506,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.097130743
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 0.23446826744254615,
+   "mainThreadBusy": 0.14159948295906868,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.09516181700000001
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.23886663919575762,
+   "mainThreadBusy": 0.1417503183585232,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.09346603349999999
+  },
+  {
+   "scene": "grid",
+   "complexity": 100,
+   "technique": "waapi",
+   "runs": 9,
+   "rendererCpu": 0.19358820970419663,
+   "mainThreadBusy": 0.10318070976545701,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.095230244
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 0.7370157462265581,
+   "mainThreadBusy": 0.44889550044640497,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.17826589524999997
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 0.9223894429275408,
+   "mainThreadBusy": 0.5448698893029216,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.18142491325
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 1.0710160982398371,
+   "mainThreadBusy": 0.6966218602068628,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.18973863500000002
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 1.044045585786381,
+   "mainThreadBusy": 0.6552940412922135,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.175438407
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 0.9121386899249979,
+   "mainThreadBusy": 0.5553011025438936,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.178932738
+  },
+  {
+   "scene": "grid",
+   "complexity": 500,
+   "technique": "waapi",
+   "runs": 9,
+   "rendererCpu": 0.7207032787441818,
+   "mainThreadBusy": 0.4393931322592769,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.17548231649999999
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "css-keyframes",
+   "runs": 10,
+   "rendererCpu": 1.7306650622324917,
+   "mainThreadBusy": 0.7192395976475322,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.3432682715657895
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "css-transition",
+   "runs": 10,
+   "rendererCpu": 1.6902297401017026,
+   "mainThreadBusy": 0.6796387613689618,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.23720927075000003
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "gsap",
+   "runs": 10,
+   "rendererCpu": 1.6802370375251665,
+   "mainThreadBusy": 0.9938733518679794,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.22984803674999998
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "motion",
+   "runs": 10,
+   "rendererCpu": 1.6785220492647195,
+   "mainThreadBusy": 0.9927340222215038,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.23329530399999998
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "raf",
+   "runs": 10,
+   "rendererCpu": 1.6778710508682333,
+   "mainThreadBusy": 0.9929117899422194,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.23433323275
+  },
+  {
+   "scene": "grid",
+   "complexity": 2000,
+   "technique": "waapi",
+   "runs": 10,
+   "rendererCpu": 1.7157511329268624,
+   "mainThreadBusy": 0.705431333209718,
+   "mainThreadLayout": 0.0,
+   "gpuBusy": 0.3510442797500001
+  }
+ ]
+}
