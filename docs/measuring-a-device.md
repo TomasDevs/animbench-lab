@@ -147,7 +147,40 @@ Baterie slabšího notebooku pod zátěží nevydrží celý blok, proto má Asu
 blok rozdělený na dvě poloviny (D19). Každá polovina měří všech šest technik
 a trvá asi 35 minut; mezi polovinami se notebook dobije na 100 %.
 
-Spořič energie vypnutý (a automatické zapnutí na Nikdy, viz krok 3):
+### Postup pro jednu polovinu na Windows
+
+1. Nastavení → Systém → Napájení a baterie → Režim napájení: **při napájení
+   ze sítě i z baterie Nejlepší výkon**. Spořič energie: automatické zapnutí
+   **Nikdy**.
+2. Asus: v MyASUS musí být Battery Health Charging na **Full Capacity Mode**,
+   jinak se baterie nenabije nad 60 %.
+3. Nabít na 100 %, zavřít ostatní aplikace, připojený jen vestavěný displej.
+4. Odpojit nabíječku a ověřit režim na baterii:
+
+   ```
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\animbench-power-test.ps1
+   ```
+
+   Ve výpisu musí být `OverlayDc : ded574b5-45a0-4f42-8737-46345c09c238`
+   (Nejlepší výkon) a u bloků bez spořiče `EnergySaverLevel : 0`. Hodnota
+   `961cc777-2547-4f9d-8174-7d86181b8a7a` znamená Nejlepší energetickou
+   účinnost: procesor je omezený a blok by se od sítě lišil dvěma věcmi
+   najednou. Animbench 0.2.1 režim zapisuje ke každému běhu, ale měření
+   nezastaví.
+5. Spustit polovinu (příkazy níže) a nechat notebook bez zásahu doběhnout.
+6. Ověřit, že se výsledky uložily: ve složce bloku jsou `runs.ndjson`,
+   `summary.csv` a `batch.log`.
+
+   ```
+   Get-ChildItem .\data\final-windows-asus\battery-a
+   ```
+
+7. Výsledky zkopírovat mimo repozitář (flashdisk) dřív, než se na notebooku
+   spustí jakýkoli příkaz `git`. Nové výsledky ještě nejsou v repozitáři
+   a `git checkout`, `git clean` nebo mazání kvůli `git pull` je nevratně
+   odstraní.
+
+Spořič energie vypnutý (a automatické zapnutí na Nikdy, viz krok 1):
 
 ```
 pnpm measure --data data/final-windows-asus battery-a

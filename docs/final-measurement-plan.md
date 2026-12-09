@@ -723,3 +723,13 @@ zapisuje sám kvůli pořadí funkcí. Srovnání `react-motion` proti `motion` 
 neměří jen režii frameworku, ale i odlišný způsob předání animace prohlížeči;
 v textu práce se to uvádí jako omezení. Na Macu byly obě varianty na stropu
 a rozdíl se neprojevil.
+
+První pokus o blok `battery-a` 9. 12. 2026 se nepoužije: běžel na baterii
+s režimem napájení Nejlepší energetická účinnost (`OverlayDc` 961cc777…, D19
+požaduje Nejlepší výkon) a jeho výsledky ve složce bloku nejsou, nejspíš se
+ztratily při práci s gitem na notebooku. Blok se měří znovu
+po ověření režimu diagnostickým skriptem (`OverlayDc` ded574b5…). Diagnostika
+zároveň ukázala, že stav spořiče na Windows 11 25H2 hlásí jen
+`EnergySaverLevel` (0 vypnutý, 1 zapnutý); WinRT i `SystemStatusFlag` hlásí
+vypnutý v obou stavech. Animbench 0.2.2 bere spořič za zapnutý, když to hlásí
+kterýkoli zdroj, a stav tedy přečte správně.
