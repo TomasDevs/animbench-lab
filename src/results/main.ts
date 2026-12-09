@@ -2,24 +2,28 @@ import '../style.css'
 import './results.css'
 import { applyTheme, readTheme, themeToggle } from '../theme.ts'
 import { applyLang, carry, decimal, langToggle, readLang, techniqueName, toggleClass, type Lang } from '../i18n.ts'
-// The dataset is chosen here, in one place: the main matrix of the final
-// measurement on the measuring Mac.
-import summary from '../../analysis/output/final/main-frames/summary.json'
-// Hardware load (main-cpu) and the power conditions (battery, battery-lpm) of
-// the same measurement, written next to it by analysis/final.py.
-import pageData from '../../analysis/output/final/page.json'
+import { hrefWith } from '../theme.ts'
+// The datasets are chosen here, in one place: the main matrix of the final
+// measurement on each device, and next to it the hardware load (main-cpu) and
+// the power conditions, written by analysis/final.py.
+import macSummary from '../../analysis/output/final/main-frames/summary.json'
+import macPage from '../../analysis/output/final/page.json'
+import asusSummary from '../../analysis/output/final-windows-asus/main-frames/summary.json'
+import asusPage from '../../analysis/output/final-windows-asus/page.json'
 
 /**
  * Results page. Never measured: it reads the summary the analysis script writes
  * and draws it.
  *
- * The data tell one story: one technique falls away at high load while the
- * rest stay on the display ceiling. Smoothness is judged from the frames that
- * reached the display (D10); the main thread's own frame rate follows as a
- * supplement, because there the same technique falls much further. The charts therefore use emphasis rather
- * than six categorical hues: CSS transitions in the accent, the other five in a
- * recessive gray. Every value is also in the table, so nothing depends on
- * hover or on telling colors apart.
+ * Each device tells one story, and the charts use emphasis rather than six
+ * categorical hues to tell it: the techniques the story is about in the accent,
+ * the rest in a recessive gray. On the Mac one technique, CSS transitions,
+ * falls away at high load while the rest stay on the display ceiling. On the
+ * slower Windows laptop every technique falls, and the two the compositor runs
+ * keep clearly more frames than the rest. Smoothness is judged from the frames
+ * that reached the display (D10); the main thread's own frame rate follows as a
+ * supplement. Every value is also in the table, so nothing depends on hover or
+ * on telling colors apart.
  */
 
 type Combination = {
@@ -72,7 +76,7 @@ type PowerRow = {
   lowPowerVsBattery: { display: Verdict; probe: Verdict }
 }
 
-type PageData = { cpu: CpuRow[]; power: PowerRow[] }
+type PageData = { cpu: CpuRow[]; power?: PowerRow[] }
 
 type Summary = {
   dataset: string
@@ -86,11 +90,40 @@ type Summary = {
   combinations: Combination[]
 }
 
-// Typed against the shape analyze.py writes; a mismatch fails the type check.
-const data: Summary = summary
-const extra: PageData = pageData
+type DeviceId = 'mac' | 'asus'
+type Device = {
+  name: string
+  summary: Summary
+  page: PageData
+  /** The techniques the device's story is about, drawn in the accent. */
+  focus: string[]
+  /** macOS reports GPU busy for the whole system, Windows for the browser's GPU process. */
+  gpuSystemWide: boolean
+  /**
+   * Complexity of the CPU chart. The top level by default; lower where the
+   * processor is saturated at the top and every technique draws the same bar.
+   */
+  cpuChartAt?: number
+}
 
-const FOCUS = 'css-transition'
+// Typed against the shape analyze.py writes; a mismatch fails the type check.
+const DEVICES: Record<DeviceId, Device> = {
+  mac: { name: 'MacBook Air M3', summary: macSummary, page: macPage, focus: ['css-transition'], gpuSystemWide: true },
+  asus: { name: 'ASUS VivoBook 14', summary: asusSummary, page: asusPage, focus: ['waapi', 'css-keyframes'], gpuSystemWide: false, cpuChartAt: 500 },
+}
+const DEVICE_ORDER: DeviceId[] = ['mac', 'asus']
+
+/** Same model as theme and language: the choice lives in the URL; the Mac is the default. */
+function readDevice(): DeviceId {
+  return new URLSearchParams(window.location.search).get('device') === 'asus' ? 'asus' : 'mac'
+}
+
+let deviceId = readDevice()
+let device = DEVICES[deviceId]
+let data: Summary = device.summary
+let extra: PageData = device.page
+const isFocus = (technique: string): boolean => device.focus.includes(technique)
+
 const REFERENCE = 'raf'
 const SCENES = ['grid', 'composite'] as const
 const LABELS: Record<string, string> = {
@@ -140,7 +173,7 @@ const STRINGS = {
     cpuLayout: 'Layout took no main-thread time for any technique: every one of them animates only transform and opacity.',
     cpuAria: (scene: string, n: number) => `Renderer CPU by technique on the ${scene} scene at ${n} elements`,
     cores: (v: string) => `${v} cores`,
-    cpuTableLead: 'Every complexity. Main thread is the share of the window the page’s main thread was busy; GPU is the system-wide share of time the graphics processor was busy.',
+    cpuTableLead: 'Every complexity. Main thread is the share of the window the page’s main thread was busy.',
     cpuColumns: ['Technique', 'Renderer CPU', 'Main thread', 'GPU'],
     powerTitle: 'On battery and in low power mode',
     powerLead: (n: number) => `Grid, ${n} elements. The same block on mains, on battery, and on battery with macOS Low Power Mode on, which slows the processor down.`,
@@ -154,6 +187,17 @@ const STRINGS = {
     shiftDiffers: (s: string) => `${s}, differs`,
     shiftEquivalent: (s: string) => `${s}, equivalent`,
     shiftUndecided: (s: string) => `${s}, undecided`,
+    and: ' and ',
+    deviceNav: 'Device',
+    story: {
+      mac: 'The measuring computer. At 2000 elements five techniques stay on the display ceiling and CSS transitions fall slightly behind; their main thread keeps up with far fewer frames.',
+      asus: 'An older laptop with a 57.3 Hz display. Up to 500 elements every technique stays on the ceiling; at 2000 every technique falls, and the two the compositor runs, Web Animations API and CSS keyframes, keep about half more frames than the rest.',
+    } satisfies Record<DeviceId, string>,
+    traceNote: 'The trace overhead check did not fit its margin on this device, because overloaded runs scatter widely; the medians with and without the trace agreed. Techniques are therefore compared only with each other here (deviation D20).',
+    gpuSystem: ' GPU is the share of time the graphics processor was busy, for the whole system.',
+    gpuProcess: ' GPU is the share of time the browser’s GPU process kept the graphics processor busy.',
+    powerPending: 'The battery and Energy Saver blocks of this device are still being measured.',
+    cpuSaturated: (lo: string, hi: string) => `At 2000 elements the processor is saturated for every technique (${lo} to ${hi} cores), so the chart shows 500; the difference stays on the main thread, busy 99 % of the time with the script-driven techniques and about 70 % with the rest (table).`,
   },
   cs: {
     title: 'animbench-lab výsledky',
@@ -189,7 +233,7 @@ const STRINGS = {
     cpuLayout: 'Výpočet rozvržení (layout) nezabral u žádné techniky žádný čas hlavního vlákna: všechny animují jen transform a opacity.',
     cpuAria: (scene: string, n: number) => `CPU vykreslovacího procesu podle techniky ve scéně ${scene} při ${n} prvcích`,
     cores: (v: string) => `${v} jádra`,
-    cpuTableLead: 'Všechny složitosti. Hlavní vlákno je podíl okna, kdy bylo hlavní vlákno stránky zaneprázdněné; GPU je podíl času, kdy pracovala grafická karta, za celý systém.',
+    cpuTableLead: 'Všechny složitosti. Hlavní vlákno je podíl okna, kdy bylo hlavní vlákno stránky zaneprázdněné.',
     cpuColumns: ['Technika', 'CPU vykreslování', 'Hlavní vlákno', 'GPU'],
     powerTitle: 'Na baterii a v úsporném režimu',
     powerLead: (n: number) => `Grid, ${n} prvků. Tentýž blok při napájení ze sítě, z baterie a z baterie se zapnutým Režimem nízké spotřeby v macOS, který zpomaluje procesor.`,
@@ -203,6 +247,17 @@ const STRINGS = {
     shiftDiffers: (s: string) => `${s}, liší se`,
     shiftEquivalent: (s: string) => `${s}, shodná`,
     shiftUndecided: (s: string) => `${s}, nerozhodnuto`,
+    and: ' a ',
+    deviceNav: 'Zařízení',
+    story: {
+      mac: 'Měřicí počítač. Při 2000 prvcích zůstává pět technik na stropu displeje a CSS přechody mírně zaostávají; jejich hlavní vlákno stíhá výrazně méně snímků.',
+      asus: 'Starší notebook s displejem 57,3 Hz. Do 500 prvků jsou všechny techniky na stropu; při 2000 prvcích propadnou všechny a dvě techniky obstarávané kompozitorem, Web Animations API a CSS klíčové snímky, dodají asi o polovinu více snímků než ostatní.',
+    } satisfies Record<DeviceId, string>,
+    traceNote: 'Kontrola režie záznamu se na tomto zařízení nevešla do meze, protože přetížené běhy se hodně rozptylují; mediány se záznamem a bez něj se shodovaly. Techniky se proto porovnávají jen mezi sebou (odchylka D20).',
+    gpuSystem: ' GPU je podíl času, kdy pracovala grafická karta, za celý systém.',
+    gpuProcess: ' GPU je podíl času, kdy grafickou kartu vytěžoval proces grafické karty prohlížeče.',
+    powerPending: 'Bloky na baterii a se Spořičem energie se na tomto zařízení ještě měří.',
+    cpuSaturated: (lo: string, hi: string) => `Při 2000 prvcích je procesor vytížený na hranici u všech technik (${lo} až ${hi} jádra), graf proto ukazuje 500 prvků; rozdíl zůstává v hlavním vlákně, zaneprázdněném z 99 % u technik řízených skriptem a asi ze 70 % u ostatních (tabulka).`,
   },
 } satisfies Record<Lang, unknown>
 
@@ -283,8 +338,8 @@ function ratioChart(scene: string, metric: Metric): HTMLElement {
   const rows = combos(scene)
   const complexities = [...new Set(rows.map((c) => c.complexity))].sort((a, b) => a - b)
   const techniques = [...new Set(rows.map((c) => c.technique))]
-  // The focus series is drawn last so it sits on top of the gray ones.
-  techniques.sort((a, b) => Number(a === FOCUS) - Number(b === FOCUS))
+  // The focus series are drawn last so they sit on top of the gray ones.
+  techniques.sort((a, b) => Number(isFocus(a)) - Number(isFocus(b)))
 
   const plotW = RATIO_W - PAD.left - PAD.right
   const plotH = RATIO_H - PAD.top - PAD.bottom
@@ -308,7 +363,7 @@ function ratioChart(scene: string, metric: Metric): HTMLElement {
   })
 
   for (const technique of techniques) {
-    const focus = technique === FOCUS
+    const focus = isFocus(technique)
     const points = complexities.map((c, i) => {
       const combo = rows.find((r) => r.technique === technique && r.complexity === c)
       return combo ? ([x(i), y(combo[metric])] as [number, number]) : null
@@ -322,25 +377,34 @@ function ratioChart(scene: string, metric: Metric): HTMLElement {
     }
   }
 
-  // Direct labels at the right edge: the focus series and the group.
+  // Direct labels at the right edge: the focus group and the rest, each at its
+  // mean and as a range when its values spread.
   const last = complexities.at(-1)
-  const lastFocus = rows.find((r) => r.technique === FOCUS && r.complexity === last)
-  const others = rows.filter((r) => r.technique !== FOCUS && r.complexity === last)
+  const atLast = rows.filter((r) => r.complexity === last)
+  const groups = [atLast.filter((r) => isFocus(r.technique)), atLast.filter((r) => !isFocus(r.technique))]
   const endX = x(complexities.length - 1) + 9
-  // When both labels would sit on one line, the group goes above and the focus below.
-  const focusY = lastFocus ? y(lastFocus[metric]) : 0
-  const apart = !lastFocus || Math.abs(focusY - y(1)) >= 12
-  if (lastFocus) {
-    const t = svg('text', { x: endX, y: apart ? focusY : y(1) + 7, class: 'viz-label', 'dominant-baseline': 'middle' })
-    t.textContent = ratio(lastFocus[metric])
-    root.append(t)
+  const placed = groups.map((group) => {
+    if (!group.length) return null
+    const values = group.map((r) => r[metric])
+    const low = Math.min(...values)
+    const high = Math.max(...values)
+    const mean = values.reduce((a, b) => a + b, 0) / values.length
+    return { y: y(mean), text: high - low < 0.005 ? ratio(low) : `${ratio(low)}–${ratio(high)}` }
+  })
+  const [focusLabel, restLabel] = placed
+  // When both labels would sit on one line, the upper one moves up and the lower one down.
+  if (focusLabel && restLabel && Math.abs(focusLabel.y - restLabel.y) < 12) {
+    const mid = (focusLabel.y + restLabel.y) / 2
+    const focusUp = focusLabel.y <= restLabel.y
+    focusLabel.y = mid + (focusUp ? -7 : 7)
+    restLabel.y = mid + (focusUp ? 7 : -7)
   }
-  if (others.length) {
-    const low = Math.min(...others.map((o) => o[metric]))
-    const t = svg('text', { x: endX, y: apart ? y(1) : y(1) - 7, class: 'viz-label viz-label--muted', 'dominant-baseline': 'middle' })
-    t.textContent = `≥ ${ratio(low)}`
-    root.append(t)
-  }
+  placed.forEach((p, i) => {
+    if (!p) return
+    const text = svg('text', { x: endX, y: p.y, class: i === 0 ? 'viz-label' : 'viz-label viz-label--muted', 'dominant-baseline': 'middle' })
+    text.textContent = p.text
+    root.append(text)
+  })
 
   // Crosshair and one hit band per complexity, keyboard reachable.
   const crosshair = svg('line', { y1: PAD.top, y2: PAD.top + plotH, class: 'viz-crosshair', visibility: 'hidden' })
@@ -358,7 +422,7 @@ function ratioChart(scene: string, metric: Metric): HTMLElement {
       crosshair.setAttribute('visibility', 'visible')
       const list = rows.filter((r) => r.complexity === c).sort((a, b) => a[metric] - b[metric])
       showTooltip(band, `${sceneName(scene)}, ${t.elements(c)}`,
-        list.map((r) => [ratio(r[metric]), label(r.technique), r.technique === FOCUS]))
+        list.map((r) => [ratio(r[metric]), label(r.technique), isFocus(r.technique)]))
     }
     const hide = (): void => {
       crosshair.setAttribute('visibility', 'hidden')
@@ -389,7 +453,7 @@ function bucketChart(scene: string, technique: string, complexity: number): HTML
   const combo = combos(scene, complexity).find((c) => c.technique === technique)
   if (!combo) return figure
 
-  const focus = technique === FOCUS
+  const focus = isFocus(technique)
   const plotW = BUCKET_W - BPAD.left - BPAD.right
   const plotH = BUCKET_H - BPAD.top - BPAD.bottom
   const slot = plotW / BUCKET_LABELS.length
@@ -481,7 +545,7 @@ function resultsTable(): HTMLElement {
       const sorted = combos(scene, complexity)
         .sort((a, b) => a.movedRefreshRatio - b.movedRefreshRatio || a.refreshRatio - b.refreshRatio)
       for (const c of sorted) {
-        const row = el('tr', c.technique === FOCUS ? 'is-focus' : undefined)
+        const row = el('tr', isFocus(c.technique) ? 'is-focus' : undefined)
         row.append(
           el('td', undefined, label(c.technique)),
           el('td', 'num', ratio(c.movedRefreshRatio)),
@@ -533,7 +597,7 @@ function cpuChart(scene: string, complexity: number): HTMLElement {
   }
 
   rows.forEach((r, i) => {
-    const focus = r.technique === FOCUS
+    const focus = isFocus(r.technique)
     const cy = CPAD.top + i * CPU_ROW + CPU_ROW / 2
     const name = svg('text', { x: CPAD.left - 8, y: cy, class: focus ? 'viz-label' : 'viz-tick viz-tick--name', 'text-anchor': 'end', 'dominant-baseline': 'middle' })
     name.textContent = label(r.technique)
@@ -599,7 +663,7 @@ function cpuTable(): HTMLElement {
       const rows = extra.cpu.filter((c) => c.scene === scene && c.complexity === complexity)
         .sort((a, b) => b.rendererCpu - a.rendererCpu)
       for (const r of rows) {
-        const row = el('tr', r.technique === FOCUS ? 'is-focus' : undefined)
+        const row = el('tr', isFocus(r.technique) ? 'is-focus' : undefined)
         row.append(
           el('td', undefined, label(r.technique)),
           el('td', 'num', decimal(r.rendererCpu, 2)),
@@ -617,19 +681,18 @@ function cpuTable(): HTMLElement {
 
 // Chart 4: battery against low power mode -------------------------------------
 //
-// The accent stays on CSS transitions, as everywhere on the page: a reader who
-// has learned that blue means CSS transitions keeps reading it that way. The
-// compositor story needs no colour of its own: the two techniques the
-// compositor runs are the rows whose ring and dot coincide at 1.00, while every
-// main-thread technique draws a visible gap.
+// The accent stays on the device's focus, as everywhere on its page. On the Mac
+// that is CSS transitions; the compositor story needs no colour of its own
+// there: the two techniques the compositor runs are the rows whose ring and dot
+// coincide at 1.00, while every main-thread technique draws a visible gap.
 
 const POWER_W = 760
 const POWER_ROW = 26
 const PPAD = { top: 8, right: 52, bottom: 24, left: 150 }
 
-function powerChart(): HTMLElement {
+function powerChart(power: PowerRow[]): HTMLElement {
   const figure = el('figure', 'viz')
-  const rows = [...extra.power].sort((a, b) => b.lowPower.display - a.lowPower.display)
+  const rows = [...power].sort((a, b) => b.lowPower.display - a.lowPower.display)
   const low = Math.min(...rows.map((r) => r.lowPower.display))
   // Dots, not bars, so the axis may start above zero; it still shows its own floor.
   const floor = Math.min(0.75, Math.floor((low - 0.02) * 20) / 20)
@@ -649,7 +712,7 @@ function powerChart(): HTMLElement {
   }
 
   rows.forEach((r, i) => {
-    const focus = r.technique === FOCUS
+    const focus = isFocus(r.technique)
     const cy = PPAD.top + i * POWER_ROW + POWER_ROW / 2
     const name = svg('text', { x: PPAD.left - 10, y: cy, class: focus ? 'viz-label' : 'viz-tick viz-tick--name', 'text-anchor': 'end', 'dominant-baseline': 'middle' })
     name.textContent = label(r.technique)
@@ -697,13 +760,13 @@ function shiftText(v: Verdict): string {
   return t.shiftUndecided(s)
 }
 
-function powerTable(): HTMLElement {
+function powerTable(power: PowerRow[]): HTMLElement {
   const wrap = el('div', 'table-wrap')
   const table = el('table', 'results-table')
   table.append(headRow(t.powerColumns, (i) => i > 0 && i < t.powerColumns.length - 1))
   const body = el('tbody')
-  for (const r of [...extra.power].sort((a, b) => a.lowPower.display - b.lowPower.display)) {
-    const row = el('tr', r.technique === FOCUS ? 'is-focus' : undefined)
+  for (const r of [...power].sort((a, b) => a.lowPower.display - b.lowPower.display)) {
+    const row = el('tr', isFocus(r.technique) ? 'is-focus' : undefined)
     row.append(
       el('td', undefined, label(r.technique)),
       el('td', 'num', ratio(r.mains.display)),
@@ -730,13 +793,37 @@ function powerLegend(): HTMLElement {
   list.append(
     item('viz-key--ring', t.onBattery),
     item('viz-key--dot', t.lowPower),
-    item('viz-key--focus', label(FOCUS)),
+    item('viz-key--focus', focusName()),
     item('viz-key--muted', t.others),
   )
   return list
 }
 
 // Page -------------------------------------------------------------------------
+
+function focusName(): string {
+  return device.focus.map(label).join(t.and)
+}
+
+/** Links that swap the device in place, like the theme and language toggles. */
+function deviceSwitch(): HTMLElement {
+  const nav = el('nav', 'device-switch')
+  nav.setAttribute('aria-label', t.deviceNav)
+  for (const id of DEVICE_ORDER) {
+    const link = el('a', 'device-switch__item', DEVICES[id].name)
+    link.href = hrefWith('device', id === 'mac' ? null : id)
+    if (id === deviceId) link.setAttribute('aria-current', 'page')
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      window.history.replaceState(null, '', hrefWith('device', id === 'mac' ? null : id))
+      rerender()
+      // Keyboard activation (detail 0) keeps focus on the switch; a click does not need it.
+      if (event.detail === 0) document.querySelector<HTMLElement>('.device-switch__item[aria-current]')?.focus()
+    })
+    nav.append(link)
+  }
+  return nav
+}
 
 function legend(): HTMLElement {
   const list = el('div', 'viz-legend')
@@ -745,7 +832,7 @@ function legend(): HTMLElement {
     span.append(el('span', `viz-key ${cls}`), document.createTextNode(text))
     return span
   }
-  list.append(item('viz-key--focus', label(FOCUS)), item('viz-key--muted', t.others))
+  list.append(item('viz-key--focus', focusName()), item('viz-key--muted', t.others))
   return list
 }
 
@@ -753,6 +840,10 @@ function render(): void {
   const app = document.querySelector<HTMLDivElement>('#app')
   if (!app) return
   t = STRINGS[readLang()]
+  deviceId = readDevice()
+  device = DEVICES[deviceId]
+  data = device.summary
+  extra = device.page
   document.title = t.title
   const base = import.meta.env.BASE_URL
   // Built off-document and swapped in at once, so a re-render never flashes empty.
@@ -767,7 +858,7 @@ function render(): void {
   const toggles = el('div', 'masthead__toggles')
   toggles.append(langToggle(rerender), themeToggle(rerender, t.theme, readTheme()))
   row.append(title, toggles)
-  header.append(row)
+  header.append(row, deviceSwitch())
 
   if (data.dataset !== 'final') {
     const notice = el('p', 'notice')
@@ -781,7 +872,8 @@ function render(): void {
   const facts = el('p', 'lead')
   const day = data.firstDay === data.lastDay ? data.firstDay : `${data.firstDay} – ${data.lastDay}`
   facts.textContent = `${t.validRuns(data.validRuns)} · ${data.devices.join(', ')} · ${data.displays.join(', ')} · ${data.browsers.join(', ')} · ${day}`
-  header.append(facts)
+  header.append(el('p', 'lead device-story', t.story[deviceId]), facts)
+  if (deviceId === 'asus') header.append(el('p', 'notice', t.traceNote))
   page.append(header)
 
   const s1 = el('section', 'block')
@@ -813,34 +905,45 @@ function render(): void {
   )
   const grid = el('div', 'viz-row viz-row--four')
   for (const scene of SCENES) {
-    grid.append(bucketChart(scene, FOCUS, top), bucketChart(scene, REFERENCE, top))
+    grid.append(bucketChart(scene, device.focus[0] ?? REFERENCE, top), bucketChart(scene, REFERENCE, top))
   }
   s2.append(grid)
   page.append(s2)
 
   if (extra.cpu.length) {
-    const cpuTop = Math.max(...extra.cpu.map((c) => c.complexity))
+    const cpuMax = Math.max(...extra.cpu.map((c) => c.complexity))
+    const cpuTop = device.cpuChartAt ?? cpuMax
     const s4 = el('section', 'block')
-    s4.append(el('h2', undefined, t.cpuTitle), el('p', 'muted block__lead', t.cpuLead(cpuTop)), legend())
+    s4.append(el('h2', undefined, t.cpuTitle), el('p', 'muted block__lead', t.cpuLead(cpuTop)))
+    if (cpuTop !== cpuMax) {
+      const atMax = extra.cpu.filter((c) => c.complexity === cpuMax).map((c) => c.rendererCpu)
+      s4.append(el('p', 'muted block__lead', t.cpuSaturated(decimal(Math.min(...atMax), 2), decimal(Math.max(...atMax), 2))))
+    }
+    s4.append(legend())
     const cpuPair = el('div', 'viz-row')
     for (const scene of SCENES) cpuPair.append(cpuChart(scene, cpuTop))
     s4.append(cpuPair)
     if (extra.cpu.every((c) => c.mainThreadLayout === 0)) s4.append(el('p', 'muted block__lead', t.cpuLayout))
-    s4.append(el('p', 'muted block__lead', t.cpuTableLead), cpuTable())
+    s4.append(el('p', 'muted block__lead', t.cpuTableLead + (device.gpuSystemWide ? t.gpuSystem : t.gpuProcess)), cpuTable())
     page.append(s4)
   }
 
-  if (extra.power.length) {
+  const power = extra.power ?? []
+  if (power.length) {
     const s5 = el('section', 'block')
-    const allEquivalent = extra.power.every((r) => r.batteryVsMains.display.equivalent && r.batteryVsMains.probe.equivalent)
+    const allEquivalent = power.every((r) => r.batteryVsMains.display.equivalent && r.batteryVsMains.probe.equivalent)
     s5.append(
       el('h2', undefined, t.powerTitle),
       el('p', 'muted block__lead', `${t.powerLead(top)} ${allEquivalent ? t.powerBattery : t.powerBatteryMixed}`),
       el('p', 'muted block__lead', t.powerLowLead),
       powerLegend(),
-      powerChart(),
-      powerTable(),
+      powerChart(power),
+      powerTable(power),
     )
+    page.append(s5)
+  } else {
+    const s5 = el('section', 'block')
+    s5.append(el('h2', undefined, t.powerTitle), el('p', 'muted block__lead', t.powerPending))
     page.append(s5)
   }
 

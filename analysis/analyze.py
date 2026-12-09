@@ -362,7 +362,12 @@ def remember_environment(record: dict) -> None:
         # Final runs describe the machine themselves; the pilot only had labels.
         display = host.get("display") or {}
         device = f"{host.get('cpu', 'unknown')}, {host.get('memoryGb', '?')} GB, {host.get('osVersion', '')}".rstrip(", ")
-        screen = f"{display.get('name', 'unknown')} {display.get('resolution', '')} {display.get('refreshHz', '?')} Hz"
+        if display:
+            screen = f"{display.get('name', 'unknown')} {display.get('resolution', '')} {display.get('refreshHz', '?')} Hz"
+        else:
+            # animbench 0.2.1 reports no display on Windows; the idle baseline still knows its rate.
+            hz = (record.get("baseline") or {}).get("refreshRateHz")
+            screen = f"built-in display {hz:.1f} Hz" if hz else "built-in display"
     else:
         device, screen = labels.get("device", "unknown"), labels.get("display", "unknown")
     DATASET.setdefault("devices", set()).add(device)
