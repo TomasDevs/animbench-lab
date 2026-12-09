@@ -164,8 +164,36 @@ pnpm measure --data data/final-windows-asus battery-lpm-b
 Každý příkaz zvlášť, vždy po nabití. Na macOS je jeden blok `battery`
 a `battery-lpm` s Režimem nízké spotřeby „Jen při napájení z baterie“.
 
-Nástroj stav spořiče hlídá: blok bez spořiče se se zapnutým spořičem
-nespustí a naopak. Když baterie klesne na 5 %, nástroj blok ukončí;
+Bloky se spořičem (`battery-lpm-a`, `battery-lpm-b`) vyžadují animbench
+0.2.2. Verze 0.2.1 stav spořiče na Windows 11 25H2 nečte (D19), takže blok
+se zapnutým spořičem odmítne spustit a blok bez spořiče stav nekontroluje;
+spořič je proto u bloků `battery-a` a `battery-b` potřeba hlídat ručně.
+
+### Diagnostika spořiče pro animbench 0.2.2
+
+Dočasný skript, který čte stav napájení stejně jako připravovaná verze 0.2.2.
+Nic neměří a nic nemění, jen do složky `%TEMP%` uloží pomocnou knihovnu.
+Spouští se na baterii, ve složce projektu, mimo měření, dvakrát:
+
+1. Spořič energie vypnutý:
+
+   ```
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\animbench-power-test.ps1
+   ```
+
+2. Spořič energie zapnutý (Win + A → Spořič energie), stejný příkaz:
+
+   ```
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\animbench-power-test.ps1
+   ```
+
+3. Spořič energie znovu vypnout.
+
+Oba výpisy se uloží s označením „vypnutý“ a „zapnutý“. Podle nich se ověří,
+že verze 0.2.2 stav spořiče přečte správně; skript se po vydání 0.2.2 smaže.
+
+Nástroj od verze 0.2.2 stav spořiče hlídá: blok bez spořiče se se zapnutým
+spořičem nespustí a naopak. Když baterie klesne na 5 %, nástroj blok ukončí;
 naměřené běhy zůstanou a zbytek se doměří v dalším sezení. Po měření se
 spořič vrátí do původního nastavení.
 
