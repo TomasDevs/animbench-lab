@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,6 +74,9 @@ def load_block(folder: Path) -> tuple[list[Measured], list[dict], list[dict]]:
             "powerEnd": power.get("end", {}).get("source", ""),
             "lowPowerStart": power.get("start", {}).get("lowPowerMode"),
             "lowPowerEnd": power.get("end", {}).get("lowPowerMode"),
+            # Windows only (D19): the power mode the run started and ended in.
+            "powerPlan": "|".join(sorted({(power.get(k, {}).get("powerPlan") or {}).get("mode", "")
+                                          for k in ("start", "end")} - {""})),
             "sampling": sampling_interval(record),
             "renderer": env.get("renderer", ""),
             "dpr": env.get("devicePixelRatio"),
@@ -134,6 +138,7 @@ def uniformity(data_dir: Path, blocks: dict[str, list[dict]]) -> tuple[list[dict
                "lowPowerMode": "|".join(sorted({str(r["lowPowerStart"]) for r in records}
                                                | {str(r["lowPowerEnd"]) for r in records})),
                "sampling": "|".join(values("sampling")),
+               "powerPlan": "|".join(v for v in values("powerPlan") if v),
                "expectedPower": want_power or "",
                "expectedLowPowerMode": str(bool(want_low)),
                "expectedSampling": want_sampling}
@@ -146,6 +151,9 @@ def uniformity(data_dir: Path, blocks: dict[str, list[dict]]) -> tuple[list[dict
         if any(bool(r["lowPowerStart"]) != bool(want_low) or bool(r["lowPowerEnd"]) != bool(want_low)
                for r in valid):
             problems.append(f"{name}: low power mode not {'on' if want_low else 'off'} in every valid run")
+        # D19: on battery, Windows must stay in best performance, so only the power source differs from mains.
+        if want_power == "battery" and any(r["powerPlan"] not in ("", "best-performance") for r in valid):
+            problems.append(f"{name}: a valid run on battery was not in the best-performance power mode")
         if any(r["sampling"] != want_sampling for r in valid):
             problems.append(f"{name}: CPU sampling differs from the configuration")
         rows.append(row)
@@ -442,13 +450,31 @@ def view_transition_section(measured: list[Measured], data_dir: Path) -> tuple[s
     return text, rows
 
 
+def battery_sessions(loaded: dict[str, list[Measured]], low_power: bool) -> list[str]:
+    """Blocks measured in sessions that together make one battery block: battery + battery-2
+    on the Mac (D15), halves battery-a, battery-b and top-ups battery-c… on the Asus (D19, D21)."""
+    base = "battery-lpm" if low_power else "battery"
+    return sorted(name for name in loaded
+                  if name == base or re.fullmatch(rf"{base}-(\d|[a-z])", name))
+
+
 def battery_set(measured: list[Measured], limit: int = 10) -> list[Run]:
-    """First `limit` valid runs per technique in time order (D15)."""
+    """First `limit` valid runs per technique in time order (D15, D21)."""
     chosen = []
     for technique in sorted({m.run.technique for m in measured}):
         group = sorted((m for m in measured if m.run.technique == technique), key=lambda m: m.record_at)
         chosen.extend(m.run for m in group[:limit])
     return chosen
+
+
+def short_of_ten(chosen: list[Run]) -> str:
+    """The pooled battery set must hold 10 valid runs per technique (D15, D19)."""
+    counts = {t: sum(1 for r in chosen if r.technique == t) for t in MAIN_TECHNIQUES}
+    short = {t: n for t, n in counts.items() if n < 10}
+    if not short:
+        return "Every technique has 10 runs."
+    return ("INCOMPLETE, fewer than 10 runs: "
+            + ", ".join(f"{t} {n}" for t, n in short.items()) + ".")
 
 
 def per_technique(x_runs: list[Run], y_runs: list[Run], metrics: tuple[str, ...]) -> list[dict]:
@@ -518,7 +544,7 @@ def main(data_dir: Path, out_dir: Path) -> None:
     runs = {name: [m.run for m in measured] for name, measured in loaded.items()}
     page: dict = {}
     counts = [{"block": name, "combination": f"{r[0]} {r[1]} {r[2]}", "valid": r[3]}
-              for name, block in runs.items()
+              for name, block in runs.items() if not name.startswith("battery")
               for r in [(s, c, t, sum(1 for x in block if (x.scene, x.complexity, x.technique) == (s, c, t)))
                         for s, c, t in sorted({(x.scene, x.complexity, x.technique) for x in block})]
               if r[3] < 8]
@@ -610,8 +636,10 @@ def main(data_dir: Path, out_dir: Path) -> None:
                                 ["complexity", "metric", "x", "y", "shift", "ci95", "p_holm", "equivalent"], 4))
 
     # D5 and D15: battery (both sessions) against mains, low power mode against battery.
-    if "battery" in loaded and "main-frames" in runs:
-        sessions = loaded["battery"] + loaded.get("battery-2", [])
+    # Battery sessions are pooled; their count is checked on the pooled set (10 per technique).
+    battery_names = battery_sessions(loaded, low_power=False)
+    if battery_names and "main-frames" in runs:
+        sessions = [m for name in battery_names for m in loaded[name]]
         battery = battery_set(sessions)
         mains = [r for r in runs["main-frames"] if r.scene == "grid" and r.complexity == 2000]
         metrics = ("moved_refresh_ratio", "refresh_ratio", "moved_over_budget_ratio")
@@ -620,19 +648,23 @@ def main(data_dir: Path, out_dir: Path) -> None:
         out.mkdir(exist_ok=True)
         write_csv(out / "battery_vs_mains.csv", vs_mains)
         levels = [m.battery_start for m in sessions] + [m.battery_end for m in sessions]
-        text = ("## battery against mains (D5, D15)\n\nbattery + battery-2, first 10 valid runs per "
-                f"technique by time ({len(battery)} runs, charge {min(levels)}–{max(levels)} %), "
-                "minus main-frames grid 2000. Holm over the six techniques.\n\n"
+        text = (f"## battery against mains (D5, D15, D21)\n\n{' + '.join(battery_names)}, first 10 valid "
+                f"runs per technique by time ({len(battery)} runs, charge {min(levels)}–{max(levels)} %), "
+                "minus main-frames grid 2000. Holm over the six techniques. "
+                + short_of_ten(battery) + "\n\n"
                 + table(comparison_rows(vs_mains, "technique"),
                         ["technique", "metric", "x", "y", "shift", "ci95", "p_holm", "equivalent"], 4))
-        if "battery-lpm" in runs:
-            lpm = runs["battery-lpm"]
+        lpm_names = battery_sessions(loaded, low_power=True)
+        if lpm_names:
+            lpm_sessions = [m for name in lpm_names for m in loaded[name]]
+            lpm = battery_set(lpm_sessions)
             vs_battery = per_technique(lpm, battery, metrics)
             write_csv(out / "low_power_vs_battery.csv", vs_battery)
-            lpm_levels = [m.battery_start for m in loaded["battery-lpm"]] + [m.battery_end for m in loaded["battery-lpm"]]
+            lpm_levels = [m.battery_start for m in lpm_sessions] + [m.battery_end for m in lpm_sessions]
             page["power"] = power_page(mains, battery, lpm, vs_mains, vs_battery)
-            text += ("\n\n## low power mode against battery (D15)\n\nbattery-lpm "
-                     f"(charge {min(lpm_levels)}–{max(lpm_levels)} %) minus the battery set above.\n\n"
+            text += (f"\n\n## low power mode against battery (D15)\n\n{' + '.join(lpm_names)}, first 10 valid "
+                     f"runs per technique by time (charge {min(lpm_levels)}–{max(lpm_levels)} %) minus the "
+                     "battery set above. " + short_of_ten(lpm) + "\n\n"
                      + table(comparison_rows(vs_battery, "technique"),
                              ["technique", "metric", "x", "y", "shift", "ci95", "p_holm", "equivalent"], 4))
         sections.append(text)

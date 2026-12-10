@@ -22,7 +22,7 @@ Every block: one tool version, browser and display; power source and low power m
 | sweep-vo5 | 220 | 200 | 0.2.0 | 151.0.7922.34 | Color LCD | ac | False |  | 0.000045 |
 | view-transition | 66 | 60 | 0.2.0 | 151.0.7922.34 | Color LCD | ac | False |  | 0.000039 |
 
-Runs excluded by the analysis (frame rule): 0. Combinations with fewer than 8 valid runs: 2 – battery-2 grid 2000 css-transition (2), battery-2 grid 2000 raf (2)
+Runs excluded by the analysis (frame rule): 0. Combinations with fewer than 8 valid runs: 0.
 
 ## main-frames
 
@@ -350,9 +350,9 @@ react-motion minus vanilla motion (main-frames), grid; Holm over the three compl
 | 500 | moved_over_budget_ratio | 0.0000 | 0.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
 | 2000 | moved_over_budget_ratio | 0.0000 | 0.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
 
-## battery against mains (D5, D15)
+## battery against mains (D5, D15, D21)
 
-battery + battery-2, first 10 valid runs per technique by time (60 runs, charge 80–100 %), minus main-frames grid 2000. Holm over the six techniques.
+battery + battery-2, first 10 valid runs per technique by time (60 runs, charge 80–100 %), minus main-frames grid 2000. Holm over the six techniques. Every technique has 10 runs.
 
 | technique | metric | x | y | shift | ci95 | p_holm | equivalent |
 |---|---|---|---|---|---|---|---|
@@ -377,7 +377,7 @@ battery + battery-2, first 10 valid runs per technique by time (60 runs, charge 
 
 ## low power mode against battery (D15)
 
-battery-lpm (charge 57–77 %) minus the battery set above.
+battery-lpm, first 10 valid runs per technique by time (charge 57–77 %) minus the battery set above. Every technique has 10 runs.
 
 | technique | metric | x | y | shift | ci95 | p_holm | equivalent |
 |---|---|---|---|---|---|---|---|

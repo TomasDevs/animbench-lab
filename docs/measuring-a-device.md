@@ -138,23 +138,29 @@ by se smíchaly dvě dávky.
 
 ## 7. Měření na baterii
 
-Bloky na baterii se spouštějí jen jmenovitě, každý po nabití na 100 %
+Bloky na baterii se spouštějí jen jmenovitě, každý po nabití
 a odpojení nabíječky. Na Windows musí být Režim napájení **při napájení
 z baterie** také Nejlepší výkon; Windows jinak na baterii přepne na Nejlepší
 energetickou účinnost.
 
 Baterie slabšího notebooku pod zátěží nevydrží celý blok, proto má Asus každý
 blok rozdělený na dvě poloviny (D19). Každá polovina měří všech šest technik
-a trvá asi 35 minut; mezi polovinami se notebook dobije na 100 %.
+a trvá asi 35 minut; mezi polovinami se notebook dobije. Nad 95 až 97 %
+se nabíjení nespouští, měří se tedy od nabití, na kterém se zastaví. Když po
+polovinách chybí některé technice 10 platných běhů, doměří se v dalším bloku
+(D21); analýza bere prvních 10 platných běhů v časovém pořadí.
 
 ### Postup pro jednu polovinu na Windows
 
 1. Nastavení → Systém → Napájení a baterie → Režim napájení: **při napájení
    ze sítě i z baterie Nejlepší výkon**. Spořič energie: automatické zapnutí
-   **Nikdy**.
+   **Nikdy**. Obrazovka, režim spánku a hibernace: vypnutí obrazovky a režim
+   spánku **při napájení ze sítě i z baterie Nikdy**. Nástroj sice drží
+   displej zapnutý, ale na Asusu obrazovka na baterii přesto zhasla a běhy
+   tím znehodnotila (D21).
 2. Asus: v MyASUS musí být Battery Health Charging na **Full Capacity Mode**,
    jinak se baterie nenabije nad 60 %.
-3. Nabít na 100 %, zavřít ostatní aplikace, připojený jen vestavěný displej.
+3. Nabít, dokud se nabíjení nezastaví, zavřít ostatní aplikace, připojený jen vestavěný displej.
 4. Odpojit nabíječku a ověřit režim na baterii:
 
    ```
@@ -186,6 +192,11 @@ Spořič energie vypnutý (a automatické zapnutí na Nikdy, viz krok 1):
 pnpm measure --data data/final-windows-asus battery-a
 pnpm measure --data data/final-windows-asus battery-b
 ```
+
+První měření obou polovin z 10. 12. 2026 se nepoužije, během něj zhasínala
+obrazovka (D21). Nástroj výsledky do složky připisuje, takže se před novým
+měřením ze složky bloku smažou `runs.ndjson`, `summary.csv` a `batch.log`
+(až když jsou zkopírované mimo notebook).
 
 Spořič energie zapnutý ručně (Win + A → Spořič energie):
 

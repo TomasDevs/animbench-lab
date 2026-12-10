@@ -34,7 +34,7 @@
     "traceFrames": true
   },
   "batch": {
-    "repetitions": 5,
+    "repetitions": 6,
     "warmupRuns": 1,
     "shuffle": true,
     "seed": 2026120703,
@@ -61,6 +61,6 @@
     "block": "battery-lpm-a",
     "device": "windows-asus",
     "plan": "docs/final-measurement-plan.md (fixed 9. 10. 2026)",
-    "deviation": "D16, D19"
+    "deviation": "D16, D19, D21"
   }
 }

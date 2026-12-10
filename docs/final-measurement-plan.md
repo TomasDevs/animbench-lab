@@ -733,3 +733,41 @@ zároveň ukázala, že stav spořiče na Windows 11 25H2 hlásí jen
 `EnergySaverLevel` (0 vypnutý, 1 zapnutý); WinRT i `SystemStatusFlag` hlásí
 vypnutý v obou stavech. Animbench 0.2.2 bere spořič za zapnutý, když to hlásí
 kterýkoli zdroj, a stav tedy přečte správně.
+
+**D21, 10. 12. 2026: první měření polovin `battery-a` a `battery-b` se
+nepoužije, obě poloviny se měří znovu.** Obě poloviny proběhly 10. 12. 2026
+s animbench 0.2.1, všech 72 běhů na baterii v režimu Nejlepší výkon
+(`best-performance`) bez Spořiče energie: `battery-a` 18:37 až 19:10 (nabití
+93 → 41 %), `battery-b` 20:51 až 21:24 (97 → 51 %; nabíjení se nad 95 až 97 %
+nespouští, start na 100 % podle D19 proto nejde dodržet).
+
+`battery-a`: 27 platných, 6 rozehřívacích, 1 chyba načtení stránky,
+1 přetečení sondy, 1 odchylka klidové frekvence. `battery-b`: 15 platných,
+6 rozehřívacích, 1 chyba načtení stránky a 14 odchylek klidové frekvence ve
+dvou souvislých sériích po sedmi bězích (21:01 až 21:08 a 21:18 až 21:24),
+s klidovou frekvencí 40,5 až 41,5 Hz (jednou 20,2 Hz) místo 57,3 Hz.
+
+Během `battery-b` zhasla obrazovka notebooku, přestože nástroj drží displej
+zapnutý (`SetThreadExecutionState`, zapsáno u všech běhů). První série začíná
+deset minut po spuštění bloku a druhá deset minut po konci první, což odpovídá
+časovému limitu pro vypnutí obrazovky; na síti se jev neobjevil (4 odchylky
+klidové frekvence z 1320 běhů). Zhasnutí uprostřed běhu pravidlo klidové frekvence nezachytí:
+v `battery-a` mají dva platné běhy css-transition (pořadí 15 a 18, kolem
+odchylky v běhu 16) propady na 1 až 5 snímků za sekundu, jaké žádný z deseti
+běhů css-transition na síti nemá. Které platné běhy zhasnutí zasáhlo, nejde
+spolehlivě určit, proto se obě poloviny vyřazují celé. Jejich data zůstávají
+mimo repozitář.
+
+Obě poloviny se měří znovu pod stejnými názvy, ve vyprázdněných složkách,
+se stejnou maticí a podmínkami, navíc s vypnutím obrazovky a režimem spánku
+na baterii nastaveným na Nikdy. Každá polovina má nový seed pořadí
+(2026121001, 2026121002) a 6 opakování a 1 rozehřívací běh na techniku
+(42 běhů, asi 40 minut), aby se při dalším zahazování nemuselo doměřovat. Do
+analýzy vstupuje u každé techniky prvních 10 platných běhů v časovém pořadí
+z obou polovin (pravidlo z D15); přebytečné běhy se nepoužijí. Kdyby některé
+technice 10 platných běhů chybělo, doměří se stejným způsobem v bloku
+`battery-c`.
+
+Bloky `battery-lpm-a` a `battery-lpm-b` dosud neproběhly. Mají proto předem
+6 opakování místo 5, měří se se stejným nastavením obrazovky a v analýze se
+z nich stejně bere prvních 10 platných běhů na techniku v časovém pořadí.

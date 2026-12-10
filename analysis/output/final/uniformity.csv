@@ -1,14 +1,14 @@
-block,records,valid,toolVersion,browser,display,power,lowPowerMode,sampling,expectedPower,expectedLowPowerMode,expectedSampling,crossCheck
-battery,63,57,0.2.0,151.0.7922.34,Color LCD,battery,False,,battery,False,,3.33621e-05
-battery-2,6,4,0.2.0,151.0.7922.34,Color LCD,battery,False,,battery,False,,3.9613e-05
-battery-lpm,66,60,0.2.0,151.0.7922.34,Color LCD,battery,True,,battery,True,,4.93672e-05
-d10-trace-overhead,44,40,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,nan
-left-top,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,6.67247e-06
-left-top-cpu,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,1000,ac,False,1000,5e-05
-lottie,66,60,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,4.75649e-05
-main-cpu,396,360,0.2.0,151.0.7922.34,Color LCD,ac,False,1000,ac,False,1000,5e-05
-main-frames,396,360,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,4.87398e-05
-react-motion,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,3.30205e-05
-scroll-driven,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,3.49823e-05
-sweep-vo5,220,200,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,4.49535e-05
-view-transition,66,60,0.2.0,151.0.7922.34,Color LCD,ac,False,,ac,False,,3.86771e-05
+block,records,valid,toolVersion,browser,display,power,lowPowerMode,sampling,powerPlan,expectedPower,expectedLowPowerMode,expectedSampling,crossCheck
+battery,63,57,0.2.0,151.0.7922.34,Color LCD,battery,False,,,battery,False,,3.33621e-05
+battery-2,6,4,0.2.0,151.0.7922.34,Color LCD,battery,False,,,battery,False,,3.9613e-05
+battery-lpm,66,60,0.2.0,151.0.7922.34,Color LCD,battery,True,,,battery,True,,4.93672e-05
+d10-trace-overhead,44,40,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,nan
+left-top,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,6.67247e-06
+left-top-cpu,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,1000,,ac,False,1000,5e-05
+lottie,66,60,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,4.75649e-05
+main-cpu,396,360,0.2.0,151.0.7922.34,Color LCD,ac,False,1000,,ac,False,1000,5e-05
+main-frames,396,360,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,4.87398e-05
+react-motion,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,3.30205e-05
+scroll-driven,33,30,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,3.49823e-05
+sweep-vo5,220,200,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,4.49535e-05
+view-transition,66,60,0.2.0,151.0.7922.34,Color LCD,ac,False,,,ac,False,,3.86771e-05
