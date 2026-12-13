@@ -755,8 +755,9 @@ klidové frekvence z 1320 běhů). Zhasnutí uprostřed běhu pravidlo klidové 
 v `battery-a` mají dva platné běhy css-transition (pořadí 15 a 18, kolem
 odchylky v běhu 16) propady na 1 až 5 snímků za sekundu, jaké žádný z deseti
 běhů css-transition na síti nemá. Které platné běhy zhasnutí zasáhlo, nejde
-spolehlivě určit, proto se obě poloviny vyřazují celé. Jejich data zůstávají
-mimo repozitář.
+spolehlivě určit, proto se obě poloviny vyřazují celé. Jejich data se do
+repozitáře nedostala a nezachovala se; počty a časy výše pocházejí z výpisů
+nástroje a z kontroly před vyřazením.
 
 Obě poloviny se měří znovu pod stejnými názvy, ve vyprázdněných složkách,
 se stejnou maticí a podmínkami, navíc s vypnutím obrazovky a režimem spánku
@@ -765,8 +766,20 @@ na baterii nastaveným na Nikdy. Každá polovina má nový seed pořadí
 (42 běhů, asi 40 minut), aby se při dalším zahazování nemuselo doměřovat. Do
 analýzy vstupuje u každé techniky prvních 10 platných běhů v časovém pořadí
 z obou polovin (pravidlo z D15); přebytečné běhy se nepoužijí. Kdyby některé
-technice 10 platných běhů chybělo, doměří se stejným způsobem v bloku
-`battery-c`.
+technice 10 platných běhů chybělo, nedoměřuje se: technika vstupuje do srovnání
+s počtem, který má, a počet se uvede u výsledku (doplněno 13. 12. 2026 před
+měřením `battery-b`).
+
+Nové měření `battery-a` (13. 12. 2026, 22:37 až 23:19, nabití 97 → 27 %,
+všech 42 běhů v režimu Nejlepší výkon, na baterii, bez spořiče, obrazovka
+nezhasla): 31 platných, 5 rozehřívacích, 4 přetečení sondy a 2 odchylky
+klidové frekvence. Platné běhy na techniku: raf 5, css-transition 5,
+css-keyframes 5, waapi 6, gsap 4, motion 6. Přetečení sondy připadla na
+začátek dávky (pořadí 5 až 13), kdy byly i platné běhy nevyrovnané: css-keyframes
+a waapi dosahovaly 12 až 14 snímků za sekundu v hlavním vlákně proti 16 až 18
+v druhé polovině dávky a gsap v běhu 19 začínal na 3 snímcích za sekundu.
+Příčina není známá; podle pravidla se běhy nevyřazují a nevyrovnanost se uvádí
+u výsledku.
 
 Bloky `battery-lpm-a` a `battery-lpm-b` dosud neproběhly. Mají proto předem
 6 opakování místo 5, měří se se stejným nastavením obrazovky a v analýze se

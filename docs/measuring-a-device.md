@@ -145,10 +145,11 @@ energetickou účinnost.
 
 Baterie slabšího notebooku pod zátěží nevydrží celý blok, proto má Asus každý
 blok rozdělený na dvě poloviny (D19). Každá polovina měří všech šest technik
-a trvá asi 35 minut; mezi polovinami se notebook dobije. Nad 95 až 97 %
+a trvá asi 40 minut; mezi polovinami se notebook dobije. Nad 95 až 97 %
 se nabíjení nespouští, měří se tedy od nabití, na kterém se zastaví. Když po
-polovinách chybí některé technice 10 platných běhů, doměří se v dalším bloku
-(D21); analýza bere prvních 10 platných běhů v časovém pořadí.
+polovinách chybí některé technice 10 platných běhů, nedoměřuje se a technika
+vstupuje do srovnání s počtem, který má (D21); analýza bere nejvýše prvních
+10 platných běhů v časovém pořadí.
 
 ### Postup pro jednu polovinu na Windows
 
