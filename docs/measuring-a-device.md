@@ -22,7 +22,7 @@ npm install -g pnpm
 git clone https://github.com/TomasDevs/animbench-lab.git
 cd animbench-lab
 pnpm install
-npx animbench@0.2.1 install-browser
+npx animbench@0.2.2 install-browser
 ```
 
 Pokud PowerShell hlásí, že spouštění skriptů je zakázané, pomůže jednou
@@ -40,7 +40,7 @@ Nástroj pak měření odmítne, protože bez kompozitoru na grafické kartě by
 výsledky nebyly srovnatelné:
 
 ```
-npx animbench@0.2.1 check-gpu
+npx animbench@0.2.2 check-gpu
 ```
 
 Pokud hlásí, že akcelerace není aktivní, zařízení se pro měření nehodí.
@@ -162,18 +162,18 @@ vstupuje do srovnání s počtem, který má (D21); analýza bere nejvýše prvn
 2. Asus: v MyASUS musí být Battery Health Charging na **Full Capacity Mode**,
    jinak se baterie nenabije nad 60 %.
 3. Nabít, dokud se nabíjení nezastaví, zavřít ostatní aplikace, připojený jen vestavěný displej.
-4. Odpojit nabíječku a ověřit režim na baterii:
+4. Odpojit nabíječku a ověřit režim na baterii kontrolním během:
 
    ```
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\animbench-power-test.ps1
+   pnpm measure --check
    ```
 
-   Ve výpisu musí být `OverlayDc : ded574b5-45a0-4f42-8737-46345c09c238`
-   (Nejlepší výkon) a u bloků bez spořiče `EnergySaverLevel : 0`. Hodnota
-   `961cc777-2547-4f9d-8174-7d86181b8a7a` znamená Nejlepší energetickou
-   účinnost: procesor je omezený a blok by se od sítě lišil dvěma věcmi
-   najednou. Animbench 0.2.1 režim zapisuje ke každému běhu, ale měření
-   nezastaví.
+   V řádku `Power:` musí být `on battery`, za názvem schématu
+   `best-performance` (Nejlepší výkon) a u bloků bez spořiče
+   `low power mode off`. Hodnota `best-power-efficiency` znamená Nejlepší
+   energetickou účinnost: procesor je omezený a blok by se od sítě lišil
+   dvěma věcmi najednou. Nástroj režim zapisuje ke každému běhu, ale měření
+   kvůli němu nezastaví.
 5. Spustit polovinu (příkazy níže) a nechat notebook bez zásahu doběhnout.
 6. Ověřit, že se výsledky uložily: ve složce bloku jsou `runs.ndjson`,
    `summary.csv` a `batch.log`.
@@ -211,31 +211,9 @@ a `battery-lpm` s Režimem nízké spotřeby „Jen při napájení z baterie“
 
 Bloky se spořičem (`battery-lpm-a`, `battery-lpm-b`) vyžadují animbench
 0.2.2. Verze 0.2.1 stav spořiče na Windows 11 25H2 nečte (D19), takže blok
-se zapnutým spořičem odmítne spustit a blok bez spořiče stav nekontroluje;
-spořič je proto u bloků `battery-a` a `battery-b` potřeba hlídat ručně.
-
-### Diagnostika spořiče pro animbench 0.2.2
-
-Dočasný skript, který čte stav napájení stejně jako připravovaná verze 0.2.2.
-Nic neměří a nic nemění, jen do složky `%TEMP%` uloží pomocnou knihovnu.
-Spouští se na baterii, ve složce projektu, mimo měření, dvakrát:
-
-1. Spořič energie vypnutý:
-
-   ```
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\animbench-power-test.ps1
-   ```
-
-2. Spořič energie zapnutý (Win + A → Spořič energie), stejný příkaz:
-
-   ```
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\animbench-power-test.ps1
-   ```
-
-3. Spořič energie znovu vypnout.
-
-Oba výpisy se uloží s označením „vypnutý“ a „zapnutý“. Podle nich se ověří,
-že verze 0.2.2 stav spořiče přečte správně; skript se po vydání 0.2.2 smaže.
+se zapnutým spořičem odmítne spustit a blok bez spořiče stav nekontroluje.
+Na Asusu se se zapnutým spořičem platné běhy skoro nedají získat, protože
+klidová frekvence před animací klesá na 1 až 6 Hz a sonda přeteče (D22).
 
 Nástroj od verze 0.2.2 stav spořiče hlídá: blok bez spořiče se se zapnutým
 spořičem nespustí a naopak. Když baterie klesne na 5 %, nástroj blok ukončí;

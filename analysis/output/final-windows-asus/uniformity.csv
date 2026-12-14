@@ -1,6 +1,8 @@
 block,records,valid,toolVersion,browser,display,power,lowPowerMode,sampling,powerPlan,expectedPower,expectedLowPowerMode,expectedSampling,crossCheck
 battery-a,42,31,0.2.1,151.0.7922.34,,battery,False,,best-performance,battery,False,,4.75407e-05
 battery-b,42,36,0.2.1,151.0.7922.34,,battery,False,,best-performance,battery,False,,4.63035e-05
+battery-lpm-a,42,2,0.2.2,151.0.7922.34,,battery,True,,best-performance,battery,True,,2.13669e-05
+battery-lpm-b,42,2,0.2.2,151.0.7922.34,,battery,True,,best-performance,battery,True,,4.52526e-05
 d10-trace-overhead,44,33,0.2.1,151.0.7922.34,,ac,False,,best-performance,ac,False,,nan
 left-top,33,30,0.2.1,151.0.7922.34,,ac,False,,best-performance,ac,False,,3.08249e-05
 left-top-cpu,33,27,0.2.1,151.0.7922.34,,ac,False,1000,best-performance,ac,False,1000,4.57391e-05

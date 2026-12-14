@@ -158,9 +158,12 @@ def uniformity(data_dir: Path, blocks: dict[str, list[dict]]) -> tuple[list[dict
             problems.append(f"{name}: CPU sampling differs from the configuration")
         rows.append(row)
 
-    # Across blocks: one tool version, one browser, one display for the whole device.
+    # Across blocks: one tool version, one browser, one display for the whole device. Patch
+    # releases may differ: 0.2.1 and 0.2.2 change only how the power state is read (D16, D19).
     for key in ("toolVersion", "browser", "display"):
         seen = {r[key] for r in rows}
+        if key == "toolVersion":
+            seen = {".".join(v.split(".")[:2]) for v in seen}
         if len(seen) > 1:
             problems.append(f"blocks differ in {key}: {sorted(seen)}")
     return rows, problems
@@ -493,8 +496,10 @@ def per_technique(x_runs: list[Run], y_runs: list[Run], metrics: tuple[str, ...]
 def power_page(mains: list[Run], battery: list[Run], lpm: list[Run],
                vs_mains: list[dict], vs_battery: list[dict]) -> list[dict]:
     """Per technique, the three power conditions and both comparisons, for the results page."""
-    def verdict(rows: list[dict], technique: str, metric: str) -> dict:
-        row = next(r for r in rows if r["technique"] == technique and r["metric"] == metric)
+    def verdict(rows: list[dict], technique: str, metric: str) -> dict | None:
+        row = next((r for r in rows if r["technique"] == technique and r["metric"] == metric), None)
+        if row is None:
+            return None
         return {"shift": row["shift"], "ci95": [row["ci95_low"], row["ci95_high"]],
                 "different": bool(row["significant"]), "equivalent": bool(row["equivalent"])}
 
@@ -502,6 +507,9 @@ def power_page(mains: list[Run], battery: list[Run], lpm: list[Run],
     for technique in MAIN_TECHNIQUES:
         entry = {"technique": technique}
         for name, group in (("mains", mains), ("battery", battery), ("lowPower", lpm)):
+            if values(group, "refresh_ratio", technique=technique).size == 0:
+                entry[name] = None  # no valid run, e.g. energy saver on the Asus (D22)
+                continue
             entry[name] = {
                 "display": float(np.median(values(group, "moved_refresh_ratio", technique=technique))),
                 "probe": float(np.median(values(group, "refresh_ratio", technique=technique))),

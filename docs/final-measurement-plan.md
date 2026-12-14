@@ -791,3 +791,37 @@ z `battery-b`).
 Bloky `battery-lpm-a` a `battery-lpm-b` dosud neproběhly. Mají proto předem
 6 opakování místo 5, měří se se stejným nastavením obrazovky a v analýze se
 z nich stejně bere prvních 10 platných běhů na techniku v časovém pořadí.
+
+**D22, 14. 12. 2026: Spořič energie na Asusu, `battery-lpm-a`.** Polovina
+proběhla 14. 12. 2026, 11:35 až 12:20, s animbench 0.2.2 (nabití 100 → 76 %,
+všech 42 běhů na baterii, v režimu `best-performance` a se zapnutým spořičem
+na začátku i na konci běhu; nástroj ho čte přes `EnergySaverLevel` 1 a hlásí
+`effectivePowerMode` better-battery). Platné jsou jen 2 běhy (oba waapi),
+5 rozehřívacích, 29 přetečení sondy a 6 odchylek klidové frekvence (všechny
+css-transition).
+
+Příčinou je klidové měření před animací. Se zapnutým spořičem kleslo
+u části běhů na 1 až 6 snímků za sekundu (u css-transition 1,0 až 6,4 Hz)
+místo 57,3 Hz. Sonda podle klidové frekvence velikost vyrovnávací paměti na
+časy snímků, a když běh potom dodával 10 až 20 snímků za sekundu, paměť
+přetekla a běh se zahodil bez dat. Bez spořiče ani na Macu v Režimu nízké
+spotřeby se klidová frekvence takto nepropadla. Proč spořič klidovou
+frekvenci propadá, není ověřené.
+
+Ve dvou platných bězích waapi klesl podíl na displeji z 0,563 (baterie bez
+spořiče) na 0,311 a 0,317 a v hlavním vlákně z 0,305 na 0,185 a 0,195. Kvůli
+dvěma běhům jde jen o popisný údaj. Měření se spořičem na Windows se s tímto
+protokolem provést nedá; v práci se uvádí jako zjištění a omezení.
+Úprava sondy by změnila protokol uprostřed měření, proto se neprovádí.
+Uniformita analýzy připouští v rámci zařízení verze nástroje lišící se jen
+posledním číslem (0.2.1 a 0.2.2 mění jen čtení stavu napájení).
+
+`battery-lpm-b` (14. 12. 2026, 13:26 až 14:12, nabití 100 → 77 %, stejné
+podmínky) selhání zopakovala: 2 platné běhy (oba raf), 2 rozehřívací,
+32 přetečení sondy a 6 odchylek klidové frekvence (opět všechny
+css-transition, 1,1 až 2,2 Hz). Raf se spořičem dosáhl 0,185 na displeji
+proti 0,372 na baterii bez spořiče. Za obě poloviny jsou platné 4 běhy z 84
+(waapi 2, raf 2); ostatní čtyři techniky nemají se spořičem žádný platný běh.
+Výsledky se uvádějí jen popisně. Dočasný diagnostický skript
+`scripts/animbench-power-test.ps1` se po měření maže; stav napájení ukazuje
+hlavička kontrolního běhu `pnpm measure --check`.

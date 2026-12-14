@@ -360,5 +360,289 @@
    "mainThreadLayout": 0.0,
    "gpuBusy": 0.3510442797500001
   }
+ ],
+ "power": [
+  {
+   "technique": "raf",
+   "mains": {
+    "display": 0.40871593140545137,
+    "probe": 0.4087174067810723,
+    "dropped": 481.0,
+    "runs": 9
+   },
+   "battery": {
+    "display": 0.3717676735032722,
+    "probe": 0.37176767617857903,
+    "dropped": 543.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.18475474740618833,
+    "probe": 0.1847549334083179,
+    "dropped": 853.0,
+    "runs": 2
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": -0.04036255286278348,
+     "ci95": [
+      -0.06980179686162447,
+      -0.013200283618225894
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.04036307962793598,
+     "ci95": [
+      -0.06980230090654449,
+      -0.013200485550740104
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.18701292609708392,
+     "ci95": [
+      -0.20843349214388726,
+      -0.12586860827216126
+     ],
+     "different": false,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.18701274277026114,
+     "ci95": [
+      -0.20843389729442346,
+      -0.12586971204193598
+     ],
+     "different": false,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "css-transition",
+   "mains": {
+    "display": 0.3888922757929011,
+    "probe": 0.20501038065028687,
+    "dropped": 786.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 0.34493580546728453,
+    "probe": 0.1941874490913843,
+    "dropped": 818.5,
+    "runs": 10
+   },
+   "lowPower": null,
+   "batteryVsMains": {
+    "display": {
+     "shift": -0.045032762625913325,
+     "ci95": [
+      -0.06231059605416772,
+      -0.026514309088331522
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.013355029131183749,
+     "ci95": [
+      -0.02414953145537954,
+      -0.003916499153131664
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": null,
+    "probe": null
+   }
+  },
+  {
+   "technique": "css-keyframes",
+   "mains": {
+    "display": 0.5854884170275796,
+    "probe": 0.3160654313212511,
+    "dropped": 406.5,
+    "runs": 10
+   },
+   "battery": {
+    "display": 0.5357718325472585,
+    "probe": 0.28289411218371024,
+    "dropped": 486.5,
+    "runs": 10
+   },
+   "lowPower": null,
+   "batteryVsMains": {
+    "display": {
+     "shift": -0.06716850912670552,
+     "ci95": [
+      -0.1491767312660161,
+      -0.02311106973503141
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.03862387158966968,
+     "ci95": [
+      -0.07542672037712031,
+      -0.02011937577765438
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": null,
+    "probe": null
+   }
+  },
+  {
+   "technique": "waapi",
+   "mains": {
+    "display": 0.5786311572500001,
+    "probe": 0.32877126001396484,
+    "dropped": 378.5,
+    "runs": 10
+   },
+   "battery": {
+    "display": 0.5630022451758889,
+    "probe": 0.30507653007946456,
+    "dropped": 404.0,
+    "runs": 10
+   },
+   "lowPower": {
+    "display": 0.3140213668715044,
+    "probe": 0.1897937980839934,
+    "dropped": 785.5,
+    "runs": 2
+   },
+   "batteryVsMains": {
+    "display": {
+     "shift": -0.016204956327413256,
+     "ci95": [
+      -0.07759475763739665,
+      0.006237529666425656
+     ],
+     "different": false,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.029013762115149416,
+     "ci95": [
+      -0.047959277802731015,
+      -0.010378750026637629
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": {
+     "shift": -0.24898087830438462,
+     "ci95": [
+      -0.2755983869010532,
+      -0.11662231837506526
+     ],
+     "different": false,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.11444992373340637,
+     "ci95": [
+      -0.13219054063612298,
+      -0.052147629492913905
+     ],
+     "different": false,
+     "equivalent": false
+    }
+   }
+  },
+  {
+   "technique": "gsap",
+   "mains": {
+    "display": 0.3972414231901015,
+    "probe": 0.397240348346394,
+    "dropped": 493.0,
+    "runs": 10
+   },
+   "battery": {
+    "display": 0.37037617318744587,
+    "probe": 0.37037543012616303,
+    "dropped": 540.5,
+    "runs": 10
+   },
+   "lowPower": null,
+   "batteryVsMains": {
+    "display": {
+     "shift": -0.025975115892974132,
+     "ci95": [
+      -0.0390473991101683,
+      -0.01434006068720034
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.0259739356727961,
+     "ci95": [
+      -0.03904546156269034,
+      -0.014339999304654127
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": null,
+    "probe": null
+   }
+  },
+  {
+   "technique": "motion",
+   "mains": {
+    "display": 0.37473440080997905,
+    "probe": 0.3747318689348329,
+    "dropped": 568.0,
+    "runs": 9
+   },
+   "battery": {
+    "display": 0.3418831742661307,
+    "probe": 0.3418841467302797,
+    "dropped": 570.0,
+    "runs": 10
+   },
+   "lowPower": null,
+   "batteryVsMains": {
+    "display": {
+     "shift": -0.027350874450040752,
+     "ci95": [
+      -0.03755304534408033,
+      -0.014915011053310723
+     ],
+     "different": true,
+     "equivalent": false
+    },
+    "probe": {
+     "shift": -0.02735236063903468,
+     "ci95": [
+      -0.03755283859965619,
+      -0.014914917490341018
+     ],
+     "different": true,
+     "equivalent": false
+    }
+   },
+   "lowPowerVsBattery": {
+    "display": null,
+    "probe": null
+   }
+  }
  ]
 }

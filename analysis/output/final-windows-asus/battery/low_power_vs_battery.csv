@@ -1,0 +1,7 @@
+technique,metric,n_x,n_y,median_x,median_y,shift,ci95_low,ci95_high,ci90_low,ci90_high,p_raw,margin,equivalent,p_holm,significant
+raf,moved_refresh_ratio,2,10,0.184755,0.371768,-0.187013,-0.208433,-0.125869,-0.203941,-0.139033,0.041258,0.02,False,0.0825161,False
+waapi,moved_refresh_ratio,2,10,0.314021,0.563002,-0.248981,-0.275598,-0.116622,-0.269835,-0.228248,0.041258,0.02,False,0.0825161,False
+raf,refresh_ratio,2,10,0.184755,0.371768,-0.187013,-0.208434,-0.12587,-0.20394,-0.139032,0.041258,0.02,False,0.0825161,False
+waapi,refresh_ratio,2,10,0.189794,0.305077,-0.11445,-0.132191,-0.0521476,-0.126068,-0.0957672,0.041258,0.02,False,0.0825161,False
+raf,moved_over_budget_ratio,2,10,1,1,0,0,0,0,0,1,0.02,True,1,False
+waapi,moved_over_budget_ratio,2,10,0.823115,0.60972,0.217999,0.0725361,0.271947,0.165492,0.248802,0.041258,0.02,False,0.0825161,False

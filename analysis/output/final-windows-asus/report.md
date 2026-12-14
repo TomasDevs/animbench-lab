@@ -10,6 +10,8 @@ Every block: one tool version, browser and display; power source and low power m
 |---|---|---|---|---|---|---|---|---|---|
 | battery-a | 42 | 31 | 0.2.1 | 151.0.7922.34 |  | battery | False |  | 0.000048 |
 | battery-b | 42 | 36 | 0.2.1 | 151.0.7922.34 |  | battery | False |  | 0.000046 |
+| battery-lpm-a | 42 | 2 | 0.2.2 | 151.0.7922.34 |  | battery | True |  | 0.000021 |
+| battery-lpm-b | 42 | 2 | 0.2.2 | 151.0.7922.34 |  | battery | True |  | 0.000045 |
 | d10-trace-overhead | 44 | 33 | 0.2.1 | 151.0.7922.34 |  | ac | False |  | – |
 | left-top | 33 | 30 | 0.2.1 | 151.0.7922.34 |  | ac | False |  | 0.000031 |
 | left-top-cpu | 33 | 27 | 0.2.1 | 151.0.7922.34 |  | ac | False | 1000 | 0.000046 |
@@ -403,6 +405,19 @@ battery-a + battery-b, first 10 valid runs per technique by time (60 runs, charg
 | waapi | moved_over_budget_ratio | 0.6097 | 0.5602 | 0.0589 | [+0.0017; +0.1319] | 0.1129 | no |
 | gsap | moved_over_budget_ratio | 1.0000 | 1.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
 | motion | moved_over_budget_ratio | 1.0000 | 1.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
+
+## low power mode against battery (D15)
+
+battery-lpm-a + battery-lpm-b, first 10 valid runs per technique by time (charge 80–88 %) minus the battery set above. INCOMPLETE, fewer than 10 runs: raf 2, css-transition 0, css-keyframes 0, waapi 2, gsap 0, motion 0.
+
+| technique | metric | x | y | shift | ci95 | p_holm | equivalent |
+|---|---|---|---|---|---|---|---|
+| raf | moved_refresh_ratio | 0.1848 | 0.3718 | -0.1870 | [-0.2084; -0.1259] | 0.0825 | no |
+| waapi | moved_refresh_ratio | 0.3140 | 0.5630 | -0.2490 | [-0.2756; -0.1166] | 0.0825 | no |
+| raf | refresh_ratio | 0.1848 | 0.3718 | -0.1870 | [-0.2084; -0.1259] | 0.0825 | no |
+| waapi | refresh_ratio | 0.1898 | 0.3051 | -0.1144 | [-0.1322; -0.0521] | 0.0825 | no |
+| raf | moved_over_budget_ratio | 1.0000 | 1.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
+| waapi | moved_over_budget_ratio | 0.8231 | 0.6097 | 0.2180 | [+0.0725; +0.2719] | 0.0825 | no |
 
 ## d10-trace-overhead
 

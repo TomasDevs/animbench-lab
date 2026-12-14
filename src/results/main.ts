@@ -71,9 +71,10 @@ type PowerRow = {
   technique: string
   mains: PowerLevel
   battery: PowerLevel
-  lowPower: PowerLevel
+  /** Null where the low power block has no valid run (Energy Saver on the Asus, D22). */
+  lowPower: PowerLevel | null
   batteryVsMains: { display: Verdict; probe: Verdict }
-  lowPowerVsBattery: { display: Verdict; probe: Verdict }
+  lowPowerVsBattery: { display: Verdict | null; probe: Verdict | null }
 }
 
 type PageData = { cpu: CpuRow[]; power?: PowerRow[] }
@@ -104,12 +105,17 @@ type Device = {
    * processor is saturated at the top and every technique draws the same bar.
    */
   cpuChartAt?: number
+  /**
+   * What the power chart compares: battery against low power mode on the Mac,
+   * mains against battery where the low power block yielded almost no valid run.
+   */
+  powerChart: 'lowPower' | 'battery'
 }
 
 // Typed against the shape analyze.py writes; a mismatch fails the type check.
 const DEVICES: Record<DeviceId, Device> = {
-  mac: { name: 'MacBook Air M3', summary: macSummary, page: macPage, focus: ['css-transition'], gpuSystemWide: true },
-  asus: { name: 'ASUS VivoBook 14', summary: asusSummary, page: asusPage, focus: ['waapi', 'css-keyframes'], gpuSystemWide: false, cpuChartAt: 500 },
+  mac: { name: 'MacBook Air M3', summary: macSummary, page: macPage, focus: ['css-transition'], gpuSystemWide: true, powerChart: 'lowPower' },
+  asus: { name: 'ASUS VivoBook 14', summary: asusSummary, page: asusPage, focus: ['waapi', 'css-keyframes'], gpuSystemWide: false, cpuChartAt: 500, powerChart: 'battery' },
 }
 const DEVICE_ORDER: DeviceId[] = ['mac', 'asus']
 
@@ -184,6 +190,14 @@ const STRINGS = {
     onBattery: 'On battery',
     lowPower: 'Low power mode',
     powerColumns: ['Technique', 'Mains', 'Battery', 'Low power', 'Dropped frames', 'Main thread, low power', 'Low power against battery'],
+    powerLeadSaver: (n: number) => `Grid, ${n} elements. The same block on mains and on battery, both in the Best performance power mode, and on battery with Windows Energy Saver on.`,
+    powerBatteryLoss: (lo: string, hi: string) => `On battery every technique lost ${lo} to ${hi} of the display share against mains; the order of the techniques stayed the same.`,
+    powerMainsLead: 'Frames that reached the display, on mains (ring) and on battery (dot).',
+    saverTableLead: 'Display share; dropped frames and main thread on battery.',
+    saverNote: (valid: number, of: number) => `With Energy Saver on, the idle frame rate before the animation fell to 1 to 6 Hz in most runs; the probe sizes its buffer from it, the buffer overflowed and those runs were discarded. Only ${valid} of ${of} runs are valid, so the Energy Saver column is an indication only (deviation D22).`,
+    onMains: 'On mains',
+    saver: 'Energy Saver',
+    powerColumnsSaver: ['Technique', 'Mains', 'Battery', 'Dropped', 'Main thread', 'Battery against mains', 'Energy Saver (runs)'],
     shiftDiffers: (s: string) => `${s}, differs`,
     shiftEquivalent: (s: string) => `${s}, equivalent`,
     shiftUndecided: (s: string) => `${s}, undecided`,
@@ -244,6 +258,14 @@ const STRINGS = {
     onBattery: 'Na baterii',
     lowPower: 'Úsporný režim',
     powerColumns: ['Technika', 'Síť', 'Baterie', 'Úsporný režim', 'Zahozené snímky', 'Hlavní vlákno, úsporný', 'Úsporný proti baterii'],
+    powerLeadSaver: (n: number) => `Grid, ${n} prvků. Tentýž blok při napájení ze sítě a z baterie, v obou případech v režimu napájení Nejlepší výkon, a z baterie se zapnutým Spořičem energie ve Windows.`,
+    powerBatteryLoss: (lo: string, hi: string) => `Na baterii ztratila každá technika proti napájení ze sítě ${lo} až ${hi} podílu snímků na displeji; pořadí technik zůstalo stejné.`,
+    powerMainsLead: 'Snímky, které dorazily na displej, při napájení ze sítě (kroužek) a z baterie (tečka).',
+    saverTableLead: 'Podíl snímků na displeji; zahozené snímky a hlavní vlákno na baterii.',
+    saverNote: (valid: number, of: number) => `Se zapnutým Spořičem energie klesla klidová frekvence před animací u většiny běhů na 1 až 6 Hz; sonda podle ní nastavuje velikost paměti na časy snímků, paměť přetekla a běhy se zahodily. Platné jsou jen ${valid} z ${of} běhů, sloupec se Spořičem energie je proto jen orientační (odchylka D22).`,
+    onMains: 'Ze sítě',
+    saver: 'Spořič energie',
+    powerColumnsSaver: ['Technika', 'Síť', 'Baterie', 'Zahozené', 'Hlavní vlákno', 'Baterie proti síti', 'Spořič (běhy)'],
     shiftDiffers: (s: string) => `${s}, liší se`,
     shiftEquivalent: (s: string) => `${s}, shodná`,
     shiftUndecided: (s: string) => `${s}, nerozhodnuto`,
@@ -686,25 +708,53 @@ function cpuTable(): HTMLElement {
 // there: the two techniques the compositor runs are the rows whose ring and dot
 // coincide at 1.00, while every main-thread technique draws a visible gap.
 
+/** Runs of the two Energy Saver halves on the Asus, 42 each, warm-up included (D22). */
+const SAVER_RUNS = 84
 const POWER_W = 760
 const POWER_ROW = 26
 const PPAD = { top: 8, right: 52, bottom: 24, left: 150 }
 
+type PowerEnds = {
+  from: (r: PowerRow) => number
+  to: (r: PowerRow) => number
+  dropped: (r: PowerRow) => number
+  fromName: string
+  toName: string
+}
+
+/** Battery (ring) to low power mode (dot) on the Mac; mains to battery where low power has no data. */
+function powerEnds(): PowerEnds {
+  if (device.powerChart === 'battery') {
+    return {
+      from: (r) => r.mains.display, to: (r) => r.battery.display, dropped: (r) => r.battery.dropped,
+      fromName: t.onMains, toName: t.onBattery,
+    }
+  }
+  return {
+    from: (r) => r.battery.display, to: (r) => r.lowPower?.display ?? r.battery.display,
+    dropped: (r) => r.lowPower?.dropped ?? 0, fromName: t.onBattery, toName: t.lowPower,
+  }
+}
+
 function powerChart(power: PowerRow[]): HTMLElement {
   const figure = el('figure', 'viz')
-  const rows = [...power].sort((a, b) => b.lowPower.display - a.lowPower.display)
-  const low = Math.min(...rows.map((r) => r.lowPower.display))
+  const ends = powerEnds()
+  const rows = [...power].sort((a, b) => ends.to(b) - ends.to(a))
+  const low = Math.min(...rows.map(ends.to))
+  const high = Math.max(...rows.map(ends.from), ...rows.map(ends.to))
   // Dots, not bars, so the axis may start above zero; it still shows its own floor.
   const floor = Math.min(0.75, Math.floor((low - 0.02) * 20) / 20)
+  // And it ends just past the highest value: 1.00 on the Mac, lower on a slower device.
+  const ceiling = Math.min(1, Math.ceil((high + 0.02) * 20) / 20)
   const height = PPAD.top + rows.length * POWER_ROW + PPAD.bottom
   const plotW = POWER_W - PPAD.left - PPAD.right
-  const x = (v: number): number => PPAD.left + ((v - floor) / (1 - floor)) * plotW
+  const x = (v: number): number => PPAD.left + ((v - floor) / (ceiling - floor)) * plotW
 
   const root = svg('svg', { viewBox: `0 0 ${POWER_W} ${height}`, class: 'viz__svg', role: 'img' })
   root.setAttribute('aria-label', t.powerAria)
 
   const plotBottom = PPAD.top + rows.length * POWER_ROW
-  for (let tick = floor; tick <= 1 + 1e-9; tick += 0.05) {
+  for (let tick = floor; tick <= ceiling + 1e-9; tick += 0.05) {
     root.append(svg('line', { x1: x(tick), x2: x(tick), y1: PPAD.top, y2: plotBottom, class: Math.abs(tick - floor) < 1e-9 ? 'viz-axis' : 'viz-grid' }))
     const text = svg('text', { x: x(tick), y: height - 8, class: 'viz-tick', 'text-anchor': 'middle' })
     text.textContent = decimal(tick, 2)
@@ -717,17 +767,17 @@ function powerChart(power: PowerRow[]): HTMLElement {
     const name = svg('text', { x: PPAD.left - 10, y: cy, class: focus ? 'viz-label' : 'viz-tick viz-tick--name', 'text-anchor': 'end', 'dominant-baseline': 'middle' })
     name.textContent = label(r.technique)
     root.append(name)
-    const from = x(r.battery.display)
-    const to = x(r.lowPower.display)
+    const from = x(ends.from(r))
+    const to = x(ends.to(r))
     root.append(svg('line', { x1: from, x2: to, y1: cy, y2: cy, class: focus ? 'viz-line viz-line--focus' : 'viz-line viz-line--muted' }))
     root.append(svg('circle', { cx: from, cy, r: 4.5, class: focus ? 'viz-ring viz-ring--focus' : 'viz-ring viz-ring--muted' }))
     root.append(svg('circle', { cx: to, cy, r: 4, class: focus ? 'viz-dot viz-dot--focus' : 'viz-dot viz-dot--muted' }))
-    // The value of the low power dot, on the side away from the ring.
+    // The value of the dot, on the side away from the ring.
     const value = svg('text', {
       x: to - 9, y: cy, class: focus ? 'viz-label' : 'viz-label viz-label--muted',
       'text-anchor': 'end', 'dominant-baseline': 'middle',
     })
-    value.textContent = ratio(r.lowPower.display)
+    value.textContent = ratio(ends.to(r))
     if (to > from - 4) {
       // Ring and dot coincide: the label goes to the right of both.
       value.setAttribute('x', String(Math.max(from, to) + 9))
@@ -736,11 +786,11 @@ function powerChart(power: PowerRow[]): HTMLElement {
     root.append(value)
 
     const hit = svg('rect', { x: 0, y: cy - POWER_ROW / 2, width: POWER_W, height: POWER_ROW, class: 'viz-hit', tabindex: 0 })
-    hit.setAttribute('aria-label', `${label(r.technique)}: ${t.onBattery} ${ratio(r.battery.display)}, ${t.lowPower} ${ratio(r.lowPower.display)}`)
+    hit.setAttribute('aria-label', `${label(r.technique)}: ${ends.fromName} ${ratio(ends.from(r))}, ${ends.toName} ${ratio(ends.to(r))}`)
     const show = (): void => showTooltip(hit, label(r.technique), [
-      [ratio(r.battery.display), t.onBattery, false],
-      [ratio(r.lowPower.display), t.lowPower, focus],
-      [decimal(r.lowPower.dropped, 0), t.powerColumns[4] ?? '', false],
+      [ratio(ends.from(r)), ends.fromName, false],
+      [ratio(ends.to(r)), ends.toName, focus],
+      [decimal(ends.dropped(r), 0), t.powerColumns[4] ?? '', false],
     ])
     hit.addEventListener('pointerenter', show)
     hit.addEventListener('pointerleave', hideTooltip)
@@ -753,7 +803,8 @@ function powerChart(power: PowerRow[]): HTMLElement {
   return figure
 }
 
-function shiftText(v: Verdict): string {
+function shiftText(v: Verdict | null): string {
+  if (v === null) return '–'
   const s = `${v.shift > 0 ? '+' : v.shift < 0 ? '−' : ''}${decimal(Math.abs(v.shift), 3)}`
   if (v.different) return t.shiftDiffers(s)
   if (v.equivalent) return t.shiftEquivalent(s)
@@ -763,17 +814,38 @@ function shiftText(v: Verdict): string {
 function powerTable(power: PowerRow[]): HTMLElement {
   const wrap = el('div', 'table-wrap')
   const table = el('table', 'results-table')
-  table.append(headRow(t.powerColumns, (i) => i > 0 && i < t.powerColumns.length - 1))
   const body = el('tbody')
-  for (const r of [...power].sort((a, b) => a.lowPower.display - b.lowPower.display)) {
+  if (device.powerChart === 'battery') {
+    // Energy Saver last and with its run count: two valid runs at most (D22).
+    const columns = t.powerColumnsSaver
+    table.append(headRow(columns, (i) => i > 0 && i !== 5))
+    for (const r of [...power].sort((a, b) => a.battery.display - b.battery.display)) {
+      const row = el('tr', isFocus(r.technique) ? 'is-focus' : undefined)
+      row.append(
+        el('td', undefined, label(r.technique)),
+        el('td', 'num', ratio(r.mains.display)),
+        el('td', 'num', ratio(r.battery.display)),
+        el('td', 'num', decimal(r.battery.dropped, 0)),
+        el('td', 'num', ratio(r.battery.probe)),
+        el('td', 'muted', shiftText(r.batteryVsMains.display)),
+        el('td', 'num', r.lowPower ? `${ratio(r.lowPower.display)} (${r.lowPower.runs})` : '–'),
+      )
+      body.append(row)
+    }
+    table.append(body)
+    wrap.append(table)
+    return wrap
+  }
+  table.append(headRow(t.powerColumns, (i) => i > 0 && i < t.powerColumns.length - 1))
+  for (const r of [...power].sort((a, b) => (a.lowPower?.display ?? 0) - (b.lowPower?.display ?? 0))) {
     const row = el('tr', isFocus(r.technique) ? 'is-focus' : undefined)
     row.append(
       el('td', undefined, label(r.technique)),
       el('td', 'num', ratio(r.mains.display)),
       el('td', 'num', ratio(r.battery.display)),
-      el('td', 'num', ratio(r.lowPower.display)),
-      el('td', 'num', decimal(r.lowPower.dropped, 0)),
-      el('td', 'num', ratio(r.lowPower.probe)),
+      el('td', 'num', r.lowPower ? ratio(r.lowPower.display) : '–'),
+      el('td', 'num', r.lowPower ? decimal(r.lowPower.dropped, 0) : '–'),
+      el('td', 'num', r.lowPower ? ratio(r.lowPower.probe) : '–'),
       el('td', 'muted', shiftText(r.lowPowerVsBattery.display)),
     )
     body.append(row)
@@ -783,7 +855,7 @@ function powerTable(power: PowerRow[]): HTMLElement {
   return wrap
 }
 
-function powerLegend(): HTMLElement {
+function powerLegend(ends: PowerEnds): HTMLElement {
   const list = el('div', 'viz-legend')
   const item = (cls: string, text: string): HTMLElement => {
     const span = el('span', 'viz-legend__item')
@@ -791,8 +863,8 @@ function powerLegend(): HTMLElement {
     return span
   }
   list.append(
-    item('viz-key--ring', t.onBattery),
-    item('viz-key--dot', t.lowPower),
+    item('viz-key--ring', ends.fromName),
+    item('viz-key--dot', ends.toName),
     item('viz-key--focus', focusName()),
     item('viz-key--muted', t.others),
   )
@@ -932,14 +1004,24 @@ function render(): void {
   if (power.length) {
     const s5 = el('section', 'block')
     const allEquivalent = power.every((r) => r.batteryVsMains.display.equivalent && r.batteryVsMains.probe.equivalent)
-    s5.append(
-      el('h2', undefined, t.powerTitle),
-      el('p', 'muted block__lead', `${t.powerLead(top)} ${allEquivalent ? t.powerBattery : t.powerBatteryMixed}`),
-      el('p', 'muted block__lead', t.powerLowLead),
-      powerLegend(),
-      powerChart(power),
-      powerTable(power),
-    )
+    s5.append(el('h2', undefined, t.powerTitle))
+    if (device.powerChart === 'battery') {
+      const losses = power.map((r) => -r.batteryVsMains.display.shift)
+      const saverRuns = power.reduce((sum, r) => sum + (r.lowPower?.runs ?? 0), 0)
+      s5.append(
+        el('p', 'muted block__lead', `${t.powerLeadSaver(top)} ${t.powerBatteryLoss(decimal(Math.min(...losses), 3), decimal(Math.max(...losses), 3))}`),
+        el('p', 'muted block__lead', t.powerMainsLead),
+      )
+      s5.append(powerLegend(powerEnds()), powerChart(power), el('p', 'muted block__lead', `${t.saverNote(saverRuns, SAVER_RUNS)} ${t.saverTableLead}`), powerTable(power))
+    } else {
+      s5.append(
+        el('p', 'muted block__lead', `${t.powerLead(top)} ${allEquivalent ? t.powerBattery : t.powerBatteryMixed}`),
+        el('p', 'muted block__lead', t.powerLowLead),
+        powerLegend(powerEnds()),
+        powerChart(power),
+        powerTable(power),
+      )
+    }
     page.append(s5)
   } else {
     const s5 = el('section', 'block')
