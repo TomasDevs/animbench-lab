@@ -19,7 +19,7 @@ import { createWriteStream, existsSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const TOOL = 'animbench@0.2.1'
+const TOOL = 'animbench@0.2.2'
 const PORT = 4173
 const PAGE = `http://localhost:${PORT}/animbench-lab/bench.html`
 const PAUSE_MS = 15_000

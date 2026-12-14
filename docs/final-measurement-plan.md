@@ -781,6 +781,13 @@ v druhé polovině dávky a gsap v běhu 19 začínal na 3 snímcích za sekundu
 Příčina není známá; podle pravidla se běhy nevyřazují a nevyrovnanost se uvádí
 u výsledku.
 
+Nové měření `battery-b` (14. 12. 2026, 9:21 až 10:01, nabití 100 → 44 %,
+všech 42 běhů v režimu Nejlepší výkon, na baterii, bez spořiče): 36 platných,
+6 rozehřívacích, žádný zahozený, 6 platných běhů na každou techniku, snímkování
+vyrovnané po celou dávku. Po obou polovinách má každá technika 10 platných
+běhů v časovém pořadí (z `battery-a` všechny její platné běhy, zbytek
+z `battery-b`).
+
 Bloky `battery-lpm-a` a `battery-lpm-b` dosud neproběhly. Mají proto předem
 6 opakování místo 5, měří se se stejným nastavením obrazovky a v analýze se
 z nich stejně bere prvních 10 platných běhů na techniku v časovém pořadí.

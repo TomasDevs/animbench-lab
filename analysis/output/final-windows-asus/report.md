@@ -8,6 +8,8 @@ Every block: one tool version, browser and display; power source and low power m
 
 | block | records | valid | toolVersion | browser | display | power | lowPowerMode | sampling | crossCheck |
 |---|---|---|---|---|---|---|---|---|---|
+| battery-a | 42 | 31 | 0.2.1 | 151.0.7922.34 |  | battery | False |  | 0.000048 |
+| battery-b | 42 | 36 | 0.2.1 | 151.0.7922.34 |  | battery | False |  | 0.000046 |
 | d10-trace-overhead | 44 | 33 | 0.2.1 | 151.0.7922.34 |  | ac | False |  | – |
 | left-top | 33 | 30 | 0.2.1 | 151.0.7922.34 |  | ac | False |  | 0.000031 |
 | left-top-cpu | 33 | 27 | 0.2.1 | 151.0.7922.34 |  | ac | False | 1000 | 0.000046 |
@@ -376,6 +378,31 @@ react-motion minus vanilla motion (main-frames), grid; Holm over the three compl
 | 100 | moved_over_budget_ratio | 0.0000 | 0.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
 | 500 | moved_over_budget_ratio | 0.0000 | 0.0000 | 0.0000 | [+0.0000; +0.0000] | 0.4448 | yes |
 | 2000 | moved_over_budget_ratio | 0.6039 | 1.0000 | -0.3961 | [-0.4089; -0.3916] | 0.0004 | no |
+
+## battery against mains (D5, D15, D21)
+
+battery-a + battery-b, first 10 valid runs per technique by time (60 runs, charge 27–92 %), minus main-frames grid 2000. Holm over the six techniques. Every technique has 10 runs.
+
+| technique | metric | x | y | shift | ci95 | p_holm | equivalent |
+|---|---|---|---|---|---|---|---|
+| raf | moved_refresh_ratio | 0.3718 | 0.4087 | -0.0404 | [-0.0698; -0.0132] | 0.0187 | no |
+| css-transition | moved_refresh_ratio | 0.3449 | 0.3889 | -0.0450 | [-0.0623; -0.0265] | 0.0015 | no |
+| css-keyframes | moved_refresh_ratio | 0.5358 | 0.5855 | -0.0672 | [-0.1492; -0.0231] | 0.0181 | no |
+| waapi | moved_refresh_ratio | 0.5630 | 0.5786 | -0.0162 | [-0.0776; +0.0062] | 0.1859 | no |
+| gsap | moved_refresh_ratio | 0.3704 | 0.3972 | -0.0260 | [-0.0390; -0.0143] | 0.0181 | no |
+| motion | moved_refresh_ratio | 0.3419 | 0.3747 | -0.0274 | [-0.0376; -0.0149] | 0.0187 | no |
+| raf | refresh_ratio | 0.3718 | 0.4087 | -0.0404 | [-0.0698; -0.0132] | 0.0144 | no |
+| css-transition | refresh_ratio | 0.1942 | 0.2050 | -0.0134 | [-0.0241; -0.0039] | 0.0144 | no |
+| css-keyframes | refresh_ratio | 0.2829 | 0.3161 | -0.0386 | [-0.0754; -0.0201] | 0.0132 | no |
+| waapi | refresh_ratio | 0.3051 | 0.3288 | -0.0290 | [-0.0480; -0.0104] | 0.0132 | no |
+| gsap | refresh_ratio | 0.3704 | 0.3972 | -0.0260 | [-0.0390; -0.0143] | 0.0144 | no |
+| motion | refresh_ratio | 0.3419 | 0.3747 | -0.0274 | [-0.0376; -0.0149] | 0.0144 | no |
+| raf | moved_over_budget_ratio | 1.0000 | 1.0000 | 0.0000 | [+0.0000; +0.0020] | 0.1024 | yes |
+| css-transition | moved_over_budget_ratio | 0.8219 | 0.7852 | 0.0360 | [+0.0160; +0.0500] | 0.0181 | no |
+| css-keyframes | moved_over_budget_ratio | 0.6330 | 0.5618 | 0.1177 | [+0.0320; +0.1596] | 0.0046 | no |
+| waapi | moved_over_budget_ratio | 0.6097 | 0.5602 | 0.0589 | [+0.0017; +0.1319] | 0.1129 | no |
+| gsap | moved_over_budget_ratio | 1.0000 | 1.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
+| motion | moved_over_budget_ratio | 1.0000 | 1.0000 | 0.0000 | [+0.0000; +0.0000] | 1.0000 | yes |
 
 ## d10-trace-overhead
 
